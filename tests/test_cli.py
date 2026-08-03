@@ -36,3 +36,10 @@ def test_check_missing_input_returns_two():
     result = run_cli("check", "tests/fixtures/does-not-exist.md")
     assert result.returncode == 2
     assert "does-not-exist.md" in result.stderr
+
+
+def test_no_command_usage_error_is_written_to_stderr():
+    result = run_cli()
+    assert result.returncode == 2
+    assert result.stdout == ""
+    assert "usage:" in result.stderr

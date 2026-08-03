@@ -62,7 +62,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     if args.command != "check":
-        parser.print_help()
+        parser.print_help(sys.stderr)
         return 2
     if not args.path:
         print("loopuccino check requires an input path", file=sys.stderr)

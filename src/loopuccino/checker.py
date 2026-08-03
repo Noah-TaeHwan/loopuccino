@@ -50,9 +50,11 @@ VERIFICATION_FIELD_RE = re.compile(
     r"^\s*[*-]\s+(command|result)\s*:\s*(.*?)\s*$", re.IGNORECASE
 )
 RESUME_HINT_RE = re.compile(
-    r"`[^`]+`|(?:^|\s)(?:[A-Za-z0-9_.-]+/[^\s]+|"
-    r"[A-Za-z0-9_.-]+\.(?:md|py|toml|yaml|yml)|"
-    r"(?:pytest|python|uv|npm|git)(?:\s|$))",
+    r"`[^`]+`|(?:^|\s)/(?:[^\s]+)|"
+    r"(?:^|\s)[A-Za-z0-9_.-]+/[^\s]+|"
+    r"(?:^|\s)[A-Za-z0-9_.-]+\.(?:md|py|toml|yaml|yml)|"
+    r"(?:^|\s)(?:pytest|python\d*|uv|npm|pnpm|yarn|git|make|"
+    r"cargo|go|node|bun|ruby|bash|sh|zsh)(?:\s|$)",
     re.IGNORECASE,
 )
 BLOCKED_FIELDS = ("reason", "owner", "decision_needed")
@@ -107,27 +109,32 @@ def _has_passing_verification(section: Optional[Section]) -> bool:
 
 
 def _has_resume_hint(document: HandoffDocument) -> bool:
-    next_action = document.sections.get("next action")
-    resume_command = document.sections.get("resume command")
-    combined = "\n".join(
-        section.body
-        for section in (next_action, resume_command)
-        if section is not None
-    )
-    return bool(RESUME_HINT_RE.search(combined))
+    bodies = [
+        _visible_body(document.sections.get("next action")),
+        _visible_body(document.sections.get("resume command")),
+    ]
+    if any(not body for body in bodies):
+        return False
+    return bool(RESUME_HINT_RE.search("\n".join(bodies)))
 
 
 def _validate_blocked(document: HandoffDocument) -> List[Diagnostic]:
     section = document.sections.get("blocked")
-    if section is None or not _visible_body(section):
+    visible_body = _visible_body(section)
+    if section is None or not visible_body:
         return []
-    values = parse_key_values(section.body)
-    if all(values.get(key, "").casefold().strip() in BLOCKED_NONE_VALUES for key in BLOCKED_FIELDS):
+    values = parse_key_values(visible_body)
+    if values and all(
+        key in values
+        and values[key].casefold().strip() in BLOCKED_NONE_VALUES
+        for key in BLOCKED_FIELDS
+    ):
         return []
     missing = [
         key
         for key in BLOCKED_FIELDS
-        if values.get(key, "").casefold().strip() in BLOCKED_NONE_VALUES
+        if key not in values
+        or values[key].casefold().strip() in BLOCKED_NONE_VALUES
     ]
     if not missing:
         return []
@@ -176,33 +183,25 @@ def validate(document: HandoffDocument) -> List[Diagnostic]:
                 state_section,
             )
         )
-    elif not previous_state:
-        diagnostics.append(
-            _diagnostic(
-                "ERROR",
-                "STATE-002",
-                "State requires previous_state",
-                state_section,
+    elif previous_state:
+        if previous_state not in ALLOWED_STATES:
+            diagnostics.append(
+                _diagnostic(
+                    "ERROR",
+                    "STATE-002",
+                    "previous_state is not a recognized state: {0}".format(previous_state),
+                    state_section,
+                )
             )
-        )
-    elif previous_state not in ALLOWED_STATES:
-        diagnostics.append(
-            _diagnostic(
-                "ERROR",
-                "STATE-002",
-                "previous_state is not a recognized state: {0}".format(previous_state),
-                state_section,
+        elif state not in ALLOWED_TRANSITIONS[previous_state]:
+            diagnostics.append(
+                _diagnostic(
+                    "ERROR",
+                    "STATE-002",
+                    "Invalid state transition: {0} -> {1}".format(previous_state, state),
+                    state_section,
+                )
             )
-        )
-    elif state not in ALLOWED_TRANSITIONS[previous_state]:
-        diagnostics.append(
-            _diagnostic(
-                "ERROR",
-                "STATE-002",
-                "Invalid state transition: {0} -> {1}".format(previous_state, state),
-                state_section,
-            )
-        )
 
     diagnostics.extend(_validate_blocked(document))
 

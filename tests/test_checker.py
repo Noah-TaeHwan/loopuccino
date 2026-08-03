@@ -41,6 +41,15 @@ def test_blocked_without_decision_is_resume_error():
     assert "RESUME-001" in codes("blocked-without-decision.md")
 
 
+def test_prose_only_blocked_section_is_resume_error():
+    text = (FIXTURES / "valid-handoff.md").read_text(encoding="utf-8")
+    text = text.replace(
+        "- reason: none\n- owner: none\n- decision_needed: none",
+        "A decision is needed before work can continue.",
+    )
+    assert "RESUME-001" in codes_for_text(text)
+
+
 def test_invalid_transition_is_state_error():
     assert "STATE-002" in codes("invalid-transition.md")
 
@@ -65,3 +74,45 @@ def test_generic_resume_text_is_warning():
     )
     text = text.replace("`pytest -q`", "Continue when ready.")
     assert codes_for_text(text) == {"RESUME-002"}
+
+
+def test_empty_resume_section_also_emits_resume_warning():
+    assert "RESUME-002" in codes("empty-next-action.md")
+
+
+def test_comment_only_resume_hint_does_not_count():
+    text = (FIXTURES / "valid-handoff.md").read_text(encoding="utf-8")
+    text = text.replace(
+        "Review the README examples and prepare the first release.",
+        "<!-- run `pytest -q` -->",
+    )
+    text = text.replace("## Resume command\n`pytest -q`", "## Resume command\nContinue when ready.")
+    diagnostics = codes_for_text(text)
+    assert "RESUME-002" in diagnostics
+    assert "STRUCT-002" in diagnostics
+
+
+def test_python3_and_make_commands_are_resume_hints():
+    text = (FIXTURES / "valid-handoff.md").read_text(encoding="utf-8")
+    text = text.replace(
+        "Review the README examples and prepare the first release.",
+        "Run python3 -m unittest and make test.",
+    )
+    text = text.replace("## Resume command\n`pytest -q`", "## Resume command\npython3 -m unittest")
+    assert codes_for_text(text) == set()
+
+
+def test_absolute_path_is_a_resume_hint():
+    text = (FIXTURES / "valid-handoff.md").read_text(encoding="utf-8")
+    text = text.replace(
+        "Review the README examples and prepare the first release.",
+        "Inspect /workspace/project/config.ini.",
+    )
+    text = text.replace("## Resume command\n`pytest -q`", "## Resume command\nOpen /workspace/project/config.ini.")
+    assert codes_for_text(text) == set()
+
+
+def test_initial_planned_state_can_omit_previous_state():
+    text = (FIXTURES / "valid-handoff.md").read_text(encoding="utf-8")
+    text = text.replace("- state: handed_off\n- previous_state: verified", "- state: planned")
+    assert codes_for_text(text) == set()
