@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "loopuccino"
+version = "0.1.0"
+description = "A tiny, local checker for resumable AI coding work."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = []
+
+authors = [
+    { name = "Noah TaeHwan" },
+]
+
+[project.optional-dependencies]
+test = [
+    "pytest>=8,<10",
+]
+
+[project.scripts]
+loopuccino = "loopuccino.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

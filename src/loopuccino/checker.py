@@ -1,0 +1,241 @@
+from __future__ import annotations
+
+import re
+from typing import Dict, FrozenSet, List, Optional
+
+from .model import Diagnostic, HandoffDocument, Section
+from .parser import parse_key_values, strip_html_comments
+
+REQUIRED_SECTIONS = (
+    "state",
+    "goal",
+    "current state",
+    "done",
+    "blocked",
+    "changed files",
+    "verification",
+    "next action",
+    "resume command",
+)
+
+ALLOWED_STATES: FrozenSet[str] = frozenset(
+    {
+        "planned",
+        "in_progress",
+        "blocked",
+        "ready_for_review",
+        "verified",
+        "handed_off",
+        "closed",
+    }
+)
+
+ALLOWED_TRANSITIONS: Dict[str, FrozenSet[str]] = {
+    "planned": frozenset({"planned", "in_progress"}),
+    "in_progress": frozenset({"blocked", "ready_for_review", "handed_off"}),
+    "blocked": frozenset({"in_progress", "closed"}),
+    "ready_for_review": frozenset({"verified", "in_progress"}),
+    "verified": frozenset({"handed_off", "closed"}),
+    "handed_off": frozenset({"in_progress", "closed"}),
+    "closed": frozenset(),
+}
+
+PASSING_RESULTS: FrozenSet[str] = frozenset(
+    {"pass", "passed", "success", "successful", "green"}
+)
+BLOCKED_NONE_VALUES: FrozenSet[str] = frozenset(
+    {"", "none", "n/a", "na", "not blocked", "no"}
+)
+VERIFICATION_FIELD_RE = re.compile(
+    r"^\s*[*-]\s+(command|result)\s*:\s*(.*?)\s*$", re.IGNORECASE
+)
+RESUME_HINT_RE = re.compile(
+    r"`[^`]+`|(?:^|\s)(?:[A-Za-z0-9_.-]+/[^\s]+|"
+    r"[A-Za-z0-9_.-]+\.(?:md|py|toml|yaml|yml)|"
+    r"(?:pytest|python|uv|npm|git)(?:\s|$))",
+    re.IGNORECASE,
+)
+BLOCKED_FIELDS = ("reason", "owner", "decision_needed")
+
+
+def _visible_body(section: Optional[Section]) -> str:
+    if section is None:
+        return ""
+    return strip_html_comments(section.body).strip()
+
+
+def _diagnostic(
+    severity: str,
+    code: str,
+    message: str,
+    section: Optional[Section],
+) -> Diagnostic:
+    return Diagnostic(
+        severity=severity,
+        code=code,
+        message=message,
+        line=section.start_line if section else None,
+    )
+
+
+def _verification_entries(section: Optional[Section]) -> List[Dict[str, str]]:
+    if section is None:
+        return []
+    entries: List[Dict[str, str]] = []
+    current: Dict[str, str] = {}
+    for line in section.body.splitlines():
+        match = VERIFICATION_FIELD_RE.match(line)
+        if not match:
+            continue
+        key = match.group(1).casefold()
+        if key == "command" and current:
+            entries.append(current)
+            current = {}
+        current[key] = match.group(2).strip()
+    if current:
+        entries.append(current)
+    return entries
+
+
+def _has_passing_verification(section: Optional[Section]) -> bool:
+    for entry in _verification_entries(section):
+        command = entry.get("command", "").strip()
+        result = entry.get("result", "").casefold().strip()
+        if command and result in PASSING_RESULTS:
+            return True
+    return False
+
+
+def _has_resume_hint(document: HandoffDocument) -> bool:
+    next_action = document.sections.get("next action")
+    resume_command = document.sections.get("resume command")
+    combined = "\n".join(
+        section.body
+        for section in (next_action, resume_command)
+        if section is not None
+    )
+    return bool(RESUME_HINT_RE.search(combined))
+
+
+def _validate_blocked(document: HandoffDocument) -> List[Diagnostic]:
+    section = document.sections.get("blocked")
+    if section is None or not _visible_body(section):
+        return []
+    values = parse_key_values(section.body)
+    if all(values.get(key, "").casefold().strip() in BLOCKED_NONE_VALUES for key in BLOCKED_FIELDS):
+        return []
+    missing = [
+        key
+        for key in BLOCKED_FIELDS
+        if values.get(key, "").casefold().strip() in BLOCKED_NONE_VALUES
+    ]
+    if not missing:
+        return []
+    return [
+        _diagnostic(
+            "ERROR",
+            "RESUME-001",
+            "Blocked requires non-empty reason, owner, and decision_needed",
+            section,
+        )
+    ]
+
+
+def validate(document: HandoffDocument) -> List[Diagnostic]:
+    diagnostics: List[Diagnostic] = []
+    for required in REQUIRED_SECTIONS:
+        section = document.sections.get(required)
+        if section is None:
+            diagnostics.append(
+                _diagnostic(
+                    "ERROR",
+                    "STRUCT-001",
+                    "Missing required section: {0}".format(required),
+                    None,
+                )
+            )
+        elif not _visible_body(section):
+            diagnostics.append(
+                _diagnostic(
+                    "ERROR",
+                    "STRUCT-002",
+                    "Required section is empty: {0}".format(required),
+                    section,
+                )
+            )
+
+    state_section = document.sections.get("state")
+    state = document.state_fields.get("state", "").casefold().strip()
+    previous_state = document.state_fields.get("previous_state", "").casefold().strip()
+    if state not in ALLOWED_STATES:
+        diagnostics.append(
+            _diagnostic(
+                "ERROR",
+                "STATE-001",
+                "State must be one of: {0}".format(", ".join(sorted(ALLOWED_STATES))),
+                state_section,
+            )
+        )
+    elif not previous_state:
+        diagnostics.append(
+            _diagnostic(
+                "ERROR",
+                "STATE-002",
+                "State requires previous_state",
+                state_section,
+            )
+        )
+    elif previous_state not in ALLOWED_STATES:
+        diagnostics.append(
+            _diagnostic(
+                "ERROR",
+                "STATE-002",
+                "previous_state is not a recognized state: {0}".format(previous_state),
+                state_section,
+            )
+        )
+    elif state not in ALLOWED_TRANSITIONS[previous_state]:
+        diagnostics.append(
+            _diagnostic(
+                "ERROR",
+                "STATE-002",
+                "Invalid state transition: {0} -> {1}".format(previous_state, state),
+                state_section,
+            )
+        )
+
+    diagnostics.extend(_validate_blocked(document))
+
+    verification_section = document.sections.get("verification")
+    has_passing_verification = _has_passing_verification(verification_section)
+    if not has_passing_verification:
+        if state in {"verified", "closed"}:
+            diagnostics.append(
+                _diagnostic(
+                    "ERROR",
+                    "STATE-003",
+                    "verified and closed states require a passing verification result",
+                    verification_section,
+                )
+            )
+        else:
+            diagnostics.append(
+                _diagnostic(
+                    "WARN",
+                    "EVIDENCE-001",
+                    "Verification has no passing command or result",
+                    verification_section,
+                )
+            )
+
+    if not _has_resume_hint(document):
+        diagnostics.append(
+            _diagnostic(
+                "WARN",
+                "RESUME-002",
+                "Next action or Resume command has no explicit target or command",
+                document.sections.get("next action")
+                or document.sections.get("resume command"),
+            )
+        )
+    return diagnostics
