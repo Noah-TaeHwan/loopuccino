@@ -65,3 +65,11 @@ def test_interview_mode_reference_present():
     skill_text = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
     assert "references/interview.md" in skill_text
     assert "future reference" not in skill_text
+
+
+def test_ledger_patterns_reference_present():
+    ref = SKILL_DIR / "references" / "ledger-patterns.md"
+    assert ref.is_file()
+    assert "Minimal adoption ladder" in ref.read_text(encoding="utf-8")
+    assert "references/ledger-patterns.md" in (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+    assert "ledger-patterns.md" in (SKILL_DIR / "references" / "loop-state.md").read_text(encoding="utf-8")

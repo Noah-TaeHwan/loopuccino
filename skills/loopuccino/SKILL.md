@@ -36,7 +36,9 @@ verifiable.
 Do not promote modes merely because tools or agents are available. Read
 [Durable state](references/loop-state.md) only for `durable` or `orchestrated`
 work. Read [Orchestration](references/orchestration.md) before dispatching any
-worker.
+worker. When work spans sessions or agents, read
+[Ledger patterns](references/ledger-patterns.md) before designing the record
+surfaces.
 
 ## Compile the minimum contract
 
@@ -188,6 +190,7 @@ can reuse the same templates; only the command surface differs.
 - [Meta-prompt contract](references/meta-prompt.md)
 - [Durable state](references/loop-state.md)
 - [Orchestration](references/orchestration.md)
+- [Ledger patterns](references/ledger-patterns.md)
 - [Source-grounded review](references/source-grounded-review.md)
 - [Loop contract template](assets/loop-contract.md)
 - [Kickoff meta-prompt template](assets/kickoff-meta-prompt.md)

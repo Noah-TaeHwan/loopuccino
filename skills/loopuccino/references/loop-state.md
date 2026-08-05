@@ -58,3 +58,10 @@ Read back the durable handle before relying on it. A handoff contains the
 contract version, best-known artifact, current status, acceptance evidence,
 unverified scope, blocker/open question, and one next action. If no durable
 surface exists, return this capsule for paste-back instead of inventing storage.
+
+## When one handle stops being enough
+
+When work crosses a second session, involves workers, or needs audit-grade
+history, a single snapshot cannot answer who did what, when, and why. Read
+[Ledger patterns](ledger-patterns.md) for the record surfaces that scale
+past this adapter — and climb that ladder one rung at a time.
