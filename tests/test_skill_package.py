@@ -80,3 +80,13 @@ def test_research_basis_reference_present():
     assert ref.is_file()
     assert "Rejected on evidence" in ref.read_text(encoding="utf-8")
     assert "references/research-basis.md" in (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+
+
+def test_decision_split_guidance_present():
+    skill = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+    assert "Decision split" in skill
+    interview = (SKILL_DIR / "references" / "interview.md").read_text(encoding="utf-8")
+    assert "user's vocabulary" in interview
+    assert "before/after excerpts" in interview
+    card = (SKILL_DIR / "assets" / "loop-contract.md").read_text(encoding="utf-8")
+    assert "Decision split" in card

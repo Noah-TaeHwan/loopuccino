@@ -87,6 +87,14 @@ only when the contract itself changes — outcome/non-goals, authority,
 acceptance evidence, or bounds. Current-state updates never require
 re-approval.
 
+**Decision split.** The card's authority boundary names the decision
+classes that return to the user — outcome or scope changes, authority
+changes, irreversible or externally visible acts, and changes to
+acceptance evidence — and delegates the rest. Editorial, formatting,
+operational, and sequencing calls are made inside the loop and recorded
+in the card with their grounds, not asked. A loop that returns delegated
+decisions to the user has stopped being a loop.
+
 Save the approved card as the loop's contract file (default
 `loop-contract.md`, from the [card template](assets/loop-contract.md)). The
 card is the loop's first handoff: it must pass

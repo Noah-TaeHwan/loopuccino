@@ -24,6 +24,7 @@ is saved.
 - Allowed: `<bounded reversible actions>`
 - Approval required: `<irreversible, external, or scope-changing actions>`
 - Conflict policy: `<precedence, escalation, or bounded assumption>`
+- Decision split: `<decision classes that return to the user; the rest is decided in the loop and recorded here with grounds>`
 
 ## Assumptions
 

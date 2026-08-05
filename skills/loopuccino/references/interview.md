@@ -44,6 +44,14 @@ card is filled, never whether it is approved.
   answer in the card instead of re-asking.
 - If the user says "you decide" (or equivalent) at any point, end the
   interview immediately and fill the remaining slots by assumption.
+- Write options in the user's vocabulary, not the coordinator's shorthand.
+  Lead with a two- or three-sentence plain-language summary of where the
+  work stands before presenting options; an option label that names an
+  internal artifact or process the user never saw will not be understood.
+- When a question chooses between concrete changes to an artifact, show
+  the actual before/after excerpts (use the host UI's preview affordance
+  when it has one). A described change is invisible; a shown change is
+  decidable.
 
 ## Exit
 
