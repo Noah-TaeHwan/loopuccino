@@ -24,8 +24,10 @@ CONTRACT_SLOTS = (
 
 ACCEPTANCE_SLOT = "acceptance evidence"
 
-# A line that is nothing but one unfilled <placeholder>, with an optional list
-# marker, an optional field label, and optional backticks.
+# A placeholder line is exactly one `<...>` token containing no angle bracket,
+# optionally preceded by a list marker and a `label:`, and optionally wrapped in
+# backticks. Anything else on the line -- including a second token -- makes it
+# real content, so CONTRACT-003 under-reports rather than guesses.
 PLACEHOLDER_LINE_RE = re.compile(
     r"^\s*(?:[*-]\s+|\d+\.\s+)?"
     r"(?:[A-Za-z][A-Za-z0-9 _/-]*:\s*)?"

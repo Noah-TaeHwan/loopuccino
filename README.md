@@ -130,6 +130,10 @@ With `--contract`:
 - `CONTRACT-001`: a loop contract slot is not declared.
 - `CONTRACT-002`: a declared slot has no content.
 - `CONTRACT-003`: a declared slot still holds only unfilled `<placeholder>` text.
+  A line counts as a placeholder when it is exactly one `<...>` token, optionally
+  preceded by a list marker and a `label:` and optionally wrapped in backticks;
+  the slot is only reported when every one of its non-blank lines is such a line,
+  so this check under-reports rather than guesses.
 - `CONTRACT-004`: `Acceptance evidence` labels no `Structural`, `Semantic`,
   `Operational`, or `Success` line; this is a warning, because a label is only
   weak evidence that the planes were actually separated.
@@ -165,6 +169,8 @@ uv build
 ```
 
 The project targets Python 3.9 through 3.13. Pull requests run the same test suite across that matrix.
+
+Released changes are recorded in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Name
 

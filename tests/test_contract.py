@@ -75,6 +75,21 @@ def test_partially_filled_slot_is_not_a_placeholder_error():
     assert "CONTRACT-003" not in codes_for_text(text)
 
 
+def test_placeholder_lines_do_not_need_backticks():
+    text = read("contract-placeholder-slot.md")
+    text = text.replace("`<observable result>`", "<observable result>")
+    text = text.replace("`<what must not change>`", "<what must not change>")
+    assert "CONTRACT-003" in codes_for_text(text)
+
+
+def test_a_line_with_two_placeholders_counts_as_content():
+    text = read("contract-placeholder-slot.md").replace(
+        "- Outcome: `<observable result>`",
+        "- Outcome: `<observable result>` measured by `<check>`",
+    )
+    assert "CONTRACT-003" not in codes_for_text(text)
+
+
 def test_unlabelled_acceptance_evidence_is_a_warning():
     collected = [
         item
