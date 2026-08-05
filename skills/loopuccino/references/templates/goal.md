@@ -7,7 +7,8 @@ under ~2,000 characters, then pass the result to `/goal`.
 
 {{ONE_SENTENCE_MISSION}}
 
-BOOT: read these artifacts to EOF before acting:
+BOOT: read these artifacts to EOF before acting (include the approved
+contract card, e.g. loop-contract.md):
 {{BOOT_ARTIFACT_LIST}}
 
 Work queue and priorities:
