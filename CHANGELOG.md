@@ -22,6 +22,10 @@ All notable changes to this project are recorded here. The format follows
   or more core contract slots would rest on assumptions — a fixed
   five-question skeleton fills the contract card with the user's answers,
   then rejoins the card approval gate unchanged.
+- A ledger-patterns reference: six field-tested record-surface patterns
+  (three-plane truth, seven-field events, materialized cursor, fingerprint
+  reconcile, single-writer append-only ledgers, interference detection)
+  with a minimal adoption ladder, for work that outlives a session.
 
 ### Changed
 
