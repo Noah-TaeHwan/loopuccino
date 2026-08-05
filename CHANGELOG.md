@@ -4,6 +4,20 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - 2026-08-05
+
+### Added
+
+- A decision-split rule in the contract card gate: the card names the
+  decision classes that return to the user; everything else is decided
+  inside the loop and recorded with its grounds.
+
+### Changed
+
+- Interview conduct hardened from field testing: options are written in
+  the user's vocabulary behind a plain-language summary, and concrete
+  artifact choices present before/after excerpts.
+
 ## [0.4.0] - 2026-08-05
 
 ### Added
