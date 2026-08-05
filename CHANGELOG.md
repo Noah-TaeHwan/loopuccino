@@ -4,6 +4,22 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-08-05
+
+### Added
+
+- The loopuccino Agent Skill at `skills/loopuccino/`: the loop-engineering
+  method (modes, contract, loop, fresh-eyes challenge, truthful stopping)
+  plus a Claude Code harness reference with judge-binding clauses and thin
+  goal/loop templates. Skill triggers are bilingual (English/Korean).
+- `loopuccino install --platform {claude,codex,agents,hermes}` wires the
+  skill into per-agent skill directories: symlinks for claude/codex/agents,
+  a copy for hermes (`--dest` required). Check-only by default; `--apply`
+  performs the change, `--force` replaces stale symlinks or refreshes a
+  hermes copy. `LOOPUCCINO_HOME` overrides the home directory for tests.
+- A repository-wide privacy lint in the test suite that fails CI when
+  private tokens appear in any tracked text file.
+
 ## [0.2.0] - 2026-08-05
 
 ### Added

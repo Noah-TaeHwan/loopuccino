@@ -1,0 +1,163 @@
+---
+name: loopuccino
+description: Designs scale-adaptive execution loops and reusable meta-prompts. Use when AI work is iterative, long-running, resumable, unattended, cross-session, high-risk, or multi-agent and needs evidence-closed completion, explicit stopping, recovery, challenge, or handoff (loop engineering, goal/loop contract). 한국어 트리거 - 루프 엔지니어링, 장기 실행, 무인 루프, 재개 가능, 핸드오프, 인수인계, goal 계약, 루프 계약, 증거 종결.
+---
+
+# Loop Engineering
+
+## Purpose
+
+Turn underspecified AI work into:
+
+1. a portable execution contract that does not depend on hidden context;
+2. the smallest loop that can act, check evidence, decide what follows, and stop
+   truthfully.
+
+This skill is domain-, model-, tool-, and storage-neutral. It does not guarantee
+correctness. It makes intent, progress, evidence, uncertainty, and stopping
+observable. Write generated artifacts in the user's language unless requested
+otherwise.
+
+If the user asks for execution, apply the contract and lead with the result. If
+they ask for a reusable design, delegation brief, or handoff, emit the contract
+and meta-prompt package instead.
+
+## Use the smallest mode
+
+Skip the loop when the task is one-step, low-risk, reversible, and directly
+verifiable.
+
+| Mode | Use when | Minimum mechanism |
+|---|---|---|
+| `micro` | Iteration or challenge fits in one response | in-response state, bounded rounds, terminal report |
+| `durable` | Work must survive interruption or a context boundary | verified state handle and recovery rules |
+| `orchestrated` | Independent evidence or disjoint parallel work justifies coordination | durable mode plus ownership and worker receipts |
+
+Do not promote modes merely because tools or agents are available. Read
+[Durable state](references/loop-state.md) only for `durable` or `orchestrated`
+work. Read [Orchestration](references/orchestration.md) before dispatching any
+worker.
+
+## Compile the minimum contract
+
+Ask only when missing information would change scope, authority, an irreversible
+act, or acceptance. Otherwise state a bounded assumption and continue.
+
+Define five things:
+
+1. **Outcome and non-goals** — the observable result and what must not change.
+2. **Authority and action boundary** — inputs, precedence, allowed acts, and acts
+   requiring approval. Never invent paths, commands, tests, data, owners, tools,
+   or runtime state.
+3. **Current state and next action** — the smallest unit or iteration, the
+   best-known artifact, and how the next action is selected.
+4. **Acceptance evidence** — which structural, semantic, and operational checks
+   decide which claims, including their limits.
+5. **Bounds, stopping, and handoff** — attempt/cost/time/no-progress bounds,
+   task-specific success, non-success stops, and what another agent needs next.
+
+When the user asks for a reusable prompt or execution design, read
+[Meta-prompt contract](references/meta-prompt.md) and use the
+[loop contract](assets/loop-contract.md) or
+[kickoff prompt](assets/kickoff-meta-prompt.md) template as needed. For source-grounded audits,
+reviews, comparisons, or reconciliations, read
+[Source-grounded review](references/source-grounded-review.md). These adapters
+add requirements only to the tasks that need them. Use them to select necessary
+details; never reproduce an adapter wholesale.
+
+## Run the loop
+
+```text
+ACT -> CHECK -> DECIDE
+ ^                |
+ +----- REVISE ---+
+```
+
+- **ACT:** take one owned, bounded action and preserve the best-known artifact.
+- **CHECK:** compare the result with the declared acceptance evidence. Separate
+  structural, semantic, and operational claims; a pass in one plane does not
+  prove another.
+- **DECIDE:** accept, revise with a changed hypothesis, choose another safe
+  action, escalate an authority question, or stop. Repeating an action without
+  new evidence or a changed hypothesis is not progress.
+
+Persistent modes load and reconcile observed state before `ACT`, then record the
+result and receipt after `CHECK`. Do not add ledgers, queues, workers, or storage
+to `micro` work unless the contract actually requires them.
+
+## Fresh-eyes challenge
+
+This is a rare interrupt inside `DECIDE`, not another loop phase and not a fixed
+cadence. Routine failures do not trigger it.
+
+Trigger one fresh challenge only when at least one is true:
+
+- the proposed response to stalled evidence adds rules, files, agents, adapters,
+  or coordination while acceptance evidence has not improved;
+- the loop is about to promote into `durable`/`orchestrated` mode or commit to an
+  irreversible or high-cost architecture;
+- the user or accountable owner explicitly requests a fresh-eyes check.
+
+Use one fresh human, clean context, or read-only independent agent. Give it only
+the original outcome and non-goals, current artifact or change, acceptance
+evidence, cost, and proposed added machinery—not the maker's rationale. It
+returns exactly one verdict:
+
+```text
+CONTINUE | SIMPLIFY | REFRAME | STOP
+Evidence: <observable reason>
+Next: <one smallest action>
+```
+
+The coordinator owns the final decision and records whether the verdict was
+adopted. Allow at most one challenge while the outcome and architecture baseline
+remain unchanged. Re-arm only after a material objective or architecture-phase
+change. Never create reviewer chains.
+
+## Stop and report truthfully
+
+`COMPLETED` is allowed only when the task-specific success conjunction was
+evaluated true with the evidence it requires. A budget limit, tool success,
+worker response, input count, or partial check is never completion by itself.
+An executor may not invent a missing acceptance oracle after doing the work or
+credit its own review as independent evidence unless the contract explicitly
+made that self-check the oracle before execution.
+
+When a bound is reached or safe progress is exhausted, preserve the best-known
+artifact and return `PARTIAL`, `BLOCKED`, or `STOPPED`. In a one-shot runtime,
+return the best current result now; do not end with “still analyzing,” “wait,” or
+a future-report promise.
+
+Every terminal response contains:
+
+```text
+Status/result  COMPLETED | PARTIAL | BLOCKED | STOPPED, plus the result
+Evidence       reproducible observations and receipts
+Unverified     unchecked, out-of-scope, uncertain, or none
+Stop/next      why the loop stopped or the next bounded action and owner
+```
+
+Do not claim persistence, delivery, permission, runtime state, or ownership
+without an operational receipt. Do not cross from read/report into mutation,
+external delivery, or changed authority without approval.
+
+## Harness adapters
+
+For Claude Code, read
+[Claude Code goal/loop](references/claude-code-goal-loop.md) before setting
+up an unattended or judged loop, and instantiate the
+[goal template](references/templates/goal.md) and
+[loop template](references/templates/loop.md) per project. Other harnesses
+can reuse the same templates; only the command surface differs.
+
+## References
+
+- [Meta-prompt contract](references/meta-prompt.md)
+- [Durable state](references/loop-state.md)
+- [Orchestration](references/orchestration.md)
+- [Source-grounded review](references/source-grounded-review.md)
+- [Loop contract template](assets/loop-contract.md)
+- [Kickoff meta-prompt template](assets/kickoff-meta-prompt.md)
+- [Claude Code goal/loop](references/claude-code-goal-loop.md)
+- [Goal template](references/templates/goal.md)
+- [Loop template](references/templates/loop.md)

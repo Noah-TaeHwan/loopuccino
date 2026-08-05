@@ -1,0 +1,4 @@
+interface:
+  display_name: "Loopuccino"
+  short_description: "Design evidence-led execution loops"
+  default_prompt: "Use $loopuccino to turn this iterative task into the smallest evidence-led execution contract and loop."

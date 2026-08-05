@@ -1,0 +1,48 @@
+"""skills/loopuccino 패키지의 구조·링크 무결성 검사."""
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+SKILL_DIR = REPO_ROOT / "skills" / "loopuccino"
+
+LINK_PATTERN = re.compile(r"\[[^\]]*\]\(([^)#\s]+)\)")
+
+
+def iter_markdown_links(text):
+    """마크다운 본문에서 상대 링크 대상만 추린다(외부 URL 제외)."""
+    return [
+        target
+        for target in LINK_PATTERN.findall(text)
+        if not target.startswith(("http://", "https://", "mailto:"))
+    ]
+
+
+def test_skill_md_exists_with_loopuccino_name():
+    skill = SKILL_DIR / "SKILL.md"
+    assert skill.is_file()
+    text = skill.read_text(encoding="utf-8")
+    assert text.startswith("---")
+    assert "name: loopuccino" in text
+    assert "루프 엔지니어링" in text  # 한국어 트리거
+    assert "loop engineering" in text.lower()  # 영어 트리거
+
+
+def test_all_relative_links_resolve():
+    broken = []
+    for md in sorted(SKILL_DIR.rglob("*.md")):
+        for target in iter_markdown_links(md.read_text(encoding="utf-8")):
+            if not (md.parent / target).exists():
+                broken.append("{0} -> {1}".format(md.relative_to(REPO_ROOT), target))
+    assert broken == [], "broken links: {0}".format(broken)
+
+
+def test_harness_reference_and_templates_exist():
+    assert (SKILL_DIR / "references" / "claude-code-goal-loop.md").is_file()
+    goal = SKILL_DIR / "references" / "templates" / "goal.md"
+    loop = SKILL_DIR / "references" / "templates" / "loop.md"
+    assert goal.is_file() and loop.is_file()
+    assert "{{ORACLE_COMMANDS}}" in goal.read_text(encoding="utf-8")
+    skill_text = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+    assert "references/claude-code-goal-loop.md" in skill_text
