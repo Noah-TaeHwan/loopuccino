@@ -4,6 +4,22 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Brand assets at `assets/brand/`: an SVG logo (symbol plus wordmark) and a
+  square symbol-only mark. Both are pure vectors with no external font, image,
+  or script reference, and use a mid-tone palette that stays legible on light
+  and dark backgrounds.
+
+### Changed
+
+- The README now opens with the logo, the tagline, and CI, release, license,
+  and Python-version badges, and is reorganised around what `loopuccino` is, a
+  quick start, the CLI with real terminal output, the Agent Skill, and the
+  cross-agent install matrix. No documented behaviour changed.
+
 ## [0.3.0] - 2026-08-05
 
 ### Added
