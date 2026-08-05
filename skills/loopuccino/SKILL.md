@@ -141,6 +141,15 @@ Do not claim persistence, delivery, permission, runtime state, or ownership
 without an operational receipt. Do not cross from read/report into mutation,
 external delivery, or changed authority without approval.
 
+## Harness adapters
+
+For Claude Code, read
+[Claude Code goal/loop](references/claude-code-goal-loop.md) before setting
+up an unattended or judged loop, and instantiate the
+[goal template](references/templates/goal.md) and
+[loop template](references/templates/loop.md) per project. Other harnesses
+can reuse the same templates; only the command surface differs.
+
 ## References
 
 - [Meta-prompt contract](references/meta-prompt.md)
@@ -149,3 +158,6 @@ external delivery, or changed authority without approval.
 - [Source-grounded review](references/source-grounded-review.md)
 - [Loop contract template](assets/loop-contract.md)
 - [Kickoff meta-prompt template](assets/kickoff-meta-prompt.md)
+- [Claude Code goal/loop](references/claude-code-goal-loop.md)
+- [Goal template](references/templates/goal.md)
+- [Loop template](references/templates/loop.md)

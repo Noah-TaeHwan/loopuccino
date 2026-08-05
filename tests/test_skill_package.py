@@ -36,3 +36,13 @@ def test_all_relative_links_resolve():
             if not (md.parent / target).exists():
                 broken.append("{0} -> {1}".format(md.relative_to(REPO_ROOT), target))
     assert broken == [], "broken links: {0}".format(broken)
+
+
+def test_harness_reference_and_templates_exist():
+    assert (SKILL_DIR / "references" / "claude-code-goal-loop.md").is_file()
+    goal = SKILL_DIR / "references" / "templates" / "goal.md"
+    loop = SKILL_DIR / "references" / "templates" / "loop.md"
+    assert goal.is_file() and loop.is_file()
+    assert "{{ORACLE_COMMANDS}}" in goal.read_text(encoding="utf-8")
+    skill_text = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+    assert "references/claude-code-goal-loop.md" in skill_text
