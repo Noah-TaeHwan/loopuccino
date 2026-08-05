@@ -4,7 +4,7 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.4.0] - 2026-08-05
 
 ### Added
 
@@ -26,6 +26,10 @@ All notable changes to this project are recorded here. The format follows
   (three-plane truth, seven-field events, materialized cursor, fingerprint
   reconcile, single-writer append-only ledgers, interference detection)
   with a minimal adoption ladder, for work that outlives a session.
+- A research-basis reference: an annotated bibliography of the public
+  research behind the method, plus the decisions rejected on evidence
+  (completion tokens, unbounded identical fan-out, prose-reinterpreting
+  judges).
 
 ### Changed
 
