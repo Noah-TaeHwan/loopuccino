@@ -73,3 +73,10 @@ def test_ledger_patterns_reference_present():
     assert "Minimal adoption ladder" in ref.read_text(encoding="utf-8")
     assert "references/ledger-patterns.md" in (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
     assert "ledger-patterns.md" in (SKILL_DIR / "references" / "loop-state.md").read_text(encoding="utf-8")
+
+
+def test_research_basis_reference_present():
+    ref = SKILL_DIR / "references" / "research-basis.md"
+    assert ref.is_file()
+    assert "Rejected on evidence" in ref.read_text(encoding="utf-8")
+    assert "references/research-basis.md" in (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")

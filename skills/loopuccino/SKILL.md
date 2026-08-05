@@ -191,6 +191,7 @@ can reuse the same templates; only the command surface differs.
 - [Durable state](references/loop-state.md)
 - [Orchestration](references/orchestration.md)
 - [Ledger patterns](references/ledger-patterns.md)
+- [Research basis](references/research-basis.md)
 - [Source-grounded review](references/source-grounded-review.md)
 - [Loop contract template](assets/loop-contract.md)
 - [Kickoff meta-prompt template](assets/kickoff-meta-prompt.md)
