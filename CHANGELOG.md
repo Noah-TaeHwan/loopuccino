@@ -4,6 +4,23 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.0] - 2026-08-06
+
+### Added
+
+- Retrospectives: triggered at stalls, milestones, and termination —
+  never on a clock — producing one or two evidence-grounded lessons per
+  pass in a capped `loop-lessons.md` that every subsequent dispatch
+  reads; lessons confirmed twice are promoted into the card's rules.
+- Role-based event discipline in the loop log: coordinators record
+  dispatches, collections, and decisions; workers record start, issue,
+  and terminal receipts.
+- Dispatch and report contracts: four-part briefs, and worker reports
+  that pair machine answers with narrative reasons so the coordinator's
+  decisions branch on parsable fields.
+- A retrospectives-and-self-improvement section in the research basis,
+  including the counter-evidence on ungrounded self-correction.
+
 ## [0.6.0] - 2026-08-05
 
 ### Added

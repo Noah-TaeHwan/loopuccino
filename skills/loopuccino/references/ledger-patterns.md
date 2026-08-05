@@ -176,6 +176,37 @@ One event per line, five field groups:
   of its task performance without them, and treated more than two
   stalled rounds as the signal to replan.
 
+## Role-based events and the lessons file
+
+Each role writes its own events to the loop log. The coordinator
+records dispatches (round, worker, scope), collections (the verdict on
+a worker's report), and decisions — every delegated decision lands as
+an event with its grounds. Workers record a start receipt, any mid-work
+issue the moment it blocks them, and a terminal receipt. An event a
+role does not write is work the record surfaces never saw.
+
+Worker reports pair a machine answer with a narrative reason per field
+— `{"deviations": {"answer": 0, "reason": "followed the brief"}}` — and
+the coordinator's decisions branch on the answers alone: deviations,
+open questions, oracle results, blockers. The reasons stay as the audit
+trail. This is the shape production orchestrators enforce as parsable
+schema.
+
+Lessons accumulate in `loop-lessons.md` beside the card, one entry per
+lesson:
+
+    ### Lesson: <name>
+    - Trigger: <the situation that produced it>
+    - Instruction: <what to do instead, concretely>
+    - Evidence: <the log event or measurement it came from>
+    - Added: <round or date>
+
+Caps are part of the contract: one or two lessons per retrospective,
+and when the file outgrows a screen, merge or retire entries — a stale
+or vague lesson ("be careful") costs attention that live ones need.
+Retire a lesson when it is promoted to a card rule or its trigger can
+no longer occur.
+
 ## Minimal adoption ladder
 
 Do not start with three planes. Add a surface only when its absence has a
