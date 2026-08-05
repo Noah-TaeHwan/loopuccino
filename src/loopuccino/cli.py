@@ -18,6 +18,7 @@ from .install import (
 from .model import Diagnostic
 from .parser import parse_markdown
 from .scaffold import write_handoff
+from .status import StatusError, read_status, render_status
 
 DEFAULT_HANDOFF_PATH = "handoff.md"
 
@@ -52,6 +53,16 @@ def build_parser() -> argparse.ArgumentParser:
         "--force",
         action="store_true",
         help="overwrite an existing file",
+    )
+    status_parser = subparsers.add_parser(
+        "status",
+        help="print a loop's state, latest events, and next action",
+    )
+    status_parser.add_argument("path")
+    status_parser.add_argument(
+        "--all",
+        action="store_true",
+        help="print every event read from the loop log, not only the latest",
     )
     install_parser = subparsers.add_parser(
         "install",
@@ -128,6 +139,29 @@ def run_init(args: argparse.Namespace) -> int:
     return 0
 
 
+def run_status(args: argparse.Namespace) -> int:
+    path = Path(args.path)
+    try:
+        status = read_status(path)
+    except (OSError, UnicodeError) as exc:
+        print("loopuccino: cannot read {0}: {1}".format(path, exc), file=sys.stderr)
+        return 2
+    except StatusError as exc:
+        print("loopuccino: {0}".format(exc), file=sys.stderr)
+        return 2
+    # Corruption is reported, but on stderr: the status report itself stays a
+    # fixed three-field surface that other tools can parse.
+    if status.skipped:
+        print(
+            "loopuccino: skipped {0} unparsable line(s) in {1}".format(
+                status.skipped, status.log_path
+            ),
+            file=sys.stderr,
+        )
+    print(render_status(status, show_all=args.all))
+    return 0
+
+
 def run_install(args: argparse.Namespace) -> int:
     try:
         source = resolve_skill_source(
@@ -166,6 +200,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     args = parser.parse_args(argv)
     if args.command == "init":
         return run_init(args)
+    if args.command == "status":
+        return run_status(args)
     if args.command == "install":
         return run_install(args)
     if args.command != "check":

@@ -128,6 +128,25 @@ Persistent modes load and reconcile observed state before `ACT`, then record the
 result and receipt after `CHECK`. Do not add ledgers, queues, workers, or storage
 to `micro` work unless the contract actually requires them.
 
+## Progress, reporting, and the loop log
+
+Report at round and state-transition boundaries, not on a clock: no
+surveyed harness reports on a fixed time interval, and a quiet loop is
+indistinguishable from a stalled one only when it leaves no trail. When a
+persistent loop starts, tell the user once where to look — the contract
+card's path and, when one exists, the loop log — so they can check
+progress at any time without asking.
+
+Check progress by reading the executor's trail — files, receipts, commit
+history — never by interrupting the executor to ask how it is going.
+
+`durable` and `orchestrated` loops keep a machine-readable **loop log**
+(default `loop-log.jsonl`) beside the card: one JSON object per line,
+append-only, recording structure rather than content. See
+[Ledger patterns](references/ledger-patterns.md) for the event shape.
+`loopuccino status <card-file>` prints the current state, the latest
+events, and the next action from these two surfaces.
+
 ## Fresh-eyes challenge
 
 This is a rare interrupt inside `DECIDE`, not another loop phase and not a fixed

@@ -147,6 +147,35 @@ auto-committed and auto-pushed ledger edits before review — "commit, then
 review, then push" is not a valid design in an environment with ambient
 auto-push; the detection rule caught it and the workflow had to change.
 
+## The loop log
+
+Persistent loops keep a machine-readable run log beside the contract
+card: `loop-log.jsonl`, one JSON object per line, append-only, single
+writer. JSON is deliberate: models are less likely to inappropriately
+edit or overwrite JSON than Markdown, so the log stays trustworthy while
+the card stays readable.
+
+One event per line, five field groups:
+
+```json
+{"ts":"2026-08-05T12:00:00Z","loop":"loop-contract.md","round":3,"actor":"fix-worker","result":{"status":"pass","reason":"18/18 defects re-verified"},"next":"independent re-measurement"}
+```
+
+- `ts` — ISO 8601 time; `loop` — correlation handle (the card file);
+  `round` — sequence number; `actor` — who acted; `result` — a machine
+  `status` paired with a short narrative `reason`; `next` — the selected
+  next action.
+- Record structure, not content: no payloads, no secrets, no user data.
+  Content stays in the artifacts the events point to.
+- During a long round, append an event per completed sub-step so the
+  trail stays observable — the user tails the log; nobody interrupts the
+  executor to ask how it is going.
+- The no-progress predicate reads off the log: consecutive events with an
+  unchanged `result` and no new hypothesis. In published ablations, an
+  orchestrator that kept such ledgers and replanned on stalls lost 31%
+  of its task performance without them, and treated more than two
+  stalled rounds as the signal to replan.
+
 ## Minimal adoption ladder
 
 Do not start with three planes. Add a surface only when its absence has a

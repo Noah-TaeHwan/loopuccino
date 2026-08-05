@@ -67,6 +67,18 @@ Result: FAIL (1 errors, 0 warnings)
 `loopuccino check --contract` adds the opt-in loop contract layer described
 [below](#the-loop-contract).
 
+`loopuccino status` reads a loop contract card and the `loop-log.jsonl` beside
+it, and prints where the loop stands — so progress can be checked without
+interrupting whatever is running. `--all` prints the three most recent events
+instead of only the latest.
+
+```console
+$ loopuccino status loop-contract.md
+state  in_progress (mode: durable)
+last   [round 3] verifier: pass — 18/18 re-verified
+next   Re-run the acceptance oracle, then record the result here.
+```
+
 `loopuccino install` wires the Agent Skill into an agent's skill directory. It
 reports the target state and changes nothing until you pass `--apply`:
 
