@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 124" width="400" height="124" role="img" aria-labelledby="loopuccino-logo-title">
+  <title id="loopuccino-logo-title">loopuccino</title>
+
+  <!-- Symbol: a cappuccino cup whose steam draws a loop. -->
+  <g transform="translate(-10.3 2) scale(1.95)">
+    <!-- Saucer: drawn first so the cup body sits on top of it. -->
+    <path d="M16 48.8C20.8 55 43.2 55 48 48.8"
+          fill="none" stroke="#8C5A38" stroke-width="3.2" stroke-linecap="round"/>
+
+    <!-- Cup body: a tapered vessel with a rounded base. -->
+    <path d="M17.5 36L46.5 36C45.7 45.3 41.8 51.5 32 51.5C22.2 51.5 18.3 45.3 17.5 36Z"
+          fill="#8C5A38"/>
+
+    <!-- Handle. -->
+    <path d="M46.4 38.6C52.4 37.6 55.4 39.8 55.4 42.2C55.4 44.6 52.6 46.2 48 45.6"
+          fill="none" stroke="#8C5A38" stroke-width="3.3" stroke-linecap="round"/>
+
+    <!-- Crema: the foam surface at the rim. -->
+    <ellipse cx="32" cy="36" rx="14.5" ry="2.8" fill="#D9AE7E"/>
+
+    <!-- Steam rising off the crema. -->
+    <path d="M27.2 34.4C30 31.8 25 30.4 27.4 27.2"
+          fill="none" stroke="#B87C46" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M36.8 34C39.4 31.6 34.6 30.2 36.8 27.4"
+          fill="none" stroke="#B87C46" stroke-width="2.6" stroke-linecap="round"/>
+
+    <!-- The loop the steam draws. -->
+    <path d="M32 15C24.5 4.5 16 6.5 16 15C16 23.5 24.5 25.5 32 15C39.5 4.5 48 6.5 48 15C48 23.5 39.5 25.5 32 15Z"
+          fill="none" stroke="#B87C46" stroke-width="3" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Wordmark. Set in the reader's UI sans so the lockup stays a pure vector
+       with no embedded or externally referenced font; textLength pins the
+       advance width so the lockup holds its proportions in any renderer. -->
+  <text x="250" y="76" text-anchor="middle" textLength="238" lengthAdjust="spacing"
+        font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+        font-size="54" font-weight="600" fill="#A9713F">loopuccino</text>
+</svg>
