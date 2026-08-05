@@ -18,7 +18,7 @@ much as what we adopted. Each entry: the source, and what we took.
 - [Effective harnesses for long-running agents (Anthropic)](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents)
   — a fresh context resumes from files and progress records, not from
   memory. The root of [Ledger patterns](ledger-patterns.md).
-- [Durable execution and breakpoints (LangGraph)](https://langchain-ai.github.io/langgraph/concepts/breakpoints/)
+- [Durable execution and persistence (LangGraph)](https://docs.langchain.com/oss/python/langgraph/persistence)
   — design resume points and make side effects idempotent.
 - [Running agents (OpenAI Agents SDK)](https://openai.github.io/openai-agents-python/running_agents/)
   — keep execution state, turn limits, and resume separate from results.
@@ -30,7 +30,9 @@ much as what we adopted. Each entry: the source, and what we took.
   end-state evaluation together.
 - [Magentic-One](https://arxiv.org/abs/2411.04468) — the orchestrator keeps
   a progress ledger and replans on error. Kin to the three-plane truth and
-  the materialized cursor.
+  the materialized cursor. Its progress ledger pairs a machine answer with
+  a narrative reason per question; without the ledgers, task performance
+  drops 31% in ablation.
 
 ## Evaluation and truthful stopping
 
@@ -44,6 +46,23 @@ much as what we adopted. Each entry: the source, and what we took.
 - [Meta-Prompting](https://arxiv.org/abs/2401.12954) — a conductor
   decomposes the problem, writes distinct expert prompts, and verifies the
   integration. The root of contract compilation and worker briefs.
+
+## Observability and run logs
+
+- [Effective context engineering for AI agents (Anthropic)](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)
+  — agents persist structured notes outside the context window and read
+  them back to continue; subagents return condensed summaries, not
+  transcripts.
+- [GenAI agent spans (OpenTelemetry semantic conventions)](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-agent-spans.md)
+  — event records carry identity, correlation, time, and outcome fields;
+  message contents are opt-in, not collected by default. We took the
+  field classes and the conservative content default for the loop log.
+- [Langfuse data model](https://langfuse.com/docs/observability/data-model)
+  — observation → trace → session layering with parent pointers; every
+  record carries its correlation attributes.
+- [ralphex](https://github.com/umputun/ralphex) — a community harness
+  whose status surface is an append-only progress file the user can
+  tail, plus plan checkboxes; no fixed-interval reporting.
 
 ## Community loop harnesses
 

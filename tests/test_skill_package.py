@@ -90,3 +90,12 @@ def test_decision_split_guidance_present():
     assert "before/after excerpts" in interview
     card = (SKILL_DIR / "assets" / "loop-contract.md").read_text(encoding="utf-8")
     assert "Decision split" in card
+
+
+def test_loop_log_guidance_present():
+    skill = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+    assert "loop log" in skill
+    assert "loop-log.jsonl" in skill
+    ledger = (SKILL_DIR / "references" / "ledger-patterns.md").read_text(encoding="utf-8")
+    assert "loop-log.jsonl" in ledger
+    assert "structure, not content" in ledger.lower() or "structure rather than content" in ledger.lower()

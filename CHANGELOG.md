@@ -4,6 +4,22 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0] - 2026-08-05
+
+### Added
+
+- Progress and reporting rules: loops report at round and state-transition
+  boundaries (never on a clock), announce once where to look, and check
+  progress by reading the executor's trail instead of interrupting it.
+- The loop log: an append-only `loop-log.jsonl` beside the contract card
+  for durable and orchestrated loops — structure, not content — with the
+  event shape documented in Ledger patterns.
+- `loopuccino status <card-file>`: prints the loop's state, latest events,
+  and next action from the card and the loop log.
+- An observability section in the research basis (OpenTelemetry GenAI
+  agent spans, Langfuse, community harnesses, Anthropic context
+  engineering).
+
 ## [0.5.0] - 2026-08-05
 
 ### Added
