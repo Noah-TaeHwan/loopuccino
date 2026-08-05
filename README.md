@@ -40,6 +40,12 @@ uv sync --extra test
 
 ## Usage
 
+Write a starter handoff:
+
+```bash
+loopuccino init
+```
+
 Check one Markdown handoff:
 
 ```bash
@@ -51,12 +57,13 @@ A successful check looks like this:
 ```text
 loopuccino check: handoff.md
 
-PASS  CHECK-OK    Required handoff contract checks passed
+PASS  CHECK-OK     Required handoff contract checks passed
 
 Result: PASS (0 errors, 0 warnings)
 ```
 
-The command reads one file and does not modify it.
+`check` reads one file and does not modify it. `init` writes one file and
+refuses to replace an existing one unless you pass `--force`.
 
 ## Handoff contract
 
@@ -77,6 +84,35 @@ The file must contain these H2 sections:
 Allowed states are `planned`, `in_progress`, `blocked`, `ready_for_review`, `verified`, `handed_off`, and `closed`. A `verified` or `closed` handoff needs a recorded passing result such as `passed`, `success`, or `green`; `loopuccino` does not rerun the command.
 
 Start from the synthetic template in [`template/handoff.md`](template/handoff.md).
+`loopuccino init` writes that same file for you.
+
+## Loop contract checks
+
+`loopuccino check --contract handoff.md` adds one optional layer on top of the
+handoff contract. It checks whether the document **declares** the five parts of
+an execution contract before anyone claims the work is done:
+
+| Slot | Heading the checker looks for | What it adds over the handoff contract |
+|---|---|---|
+| Outcome and non-goals | `Outcome and non-goals` | `Goal` states the intent; this states the observable result **and what must not change** |
+| Authority and action boundary | `Authority and action boundary` | Which inputs win, which acts are allowed, and which need approval |
+| Current state and next action | `Current state` plus `Next action`, or a combined `Current state and next action` | Already covered by the handoff contract; accepted in either form |
+| Acceptance evidence | `Acceptance evidence` | `Verification` records what was run and what came back; this declares **up front** which check decides which claim, and what it cannot prove |
+| Bounds, stopping, and handoff | `Bounds, stopping, and handoff` | Attempt, cost, and time bounds, what counts as no progress, and when to stop without success |
+
+The flag is opt-in. Without it no `CONTRACT-*` diagnostic is ever emitted, so a
+handoff that never adopted this contract is never failed for omitting it.
+
+### Why these checks read structure only
+
+These checks decide one question: *is each slot declared, non-empty, and
+formatted as a declaration?* They do not decide whether a declared outcome is
+the right outcome, whether an action boundary is safe, whether the named
+evidence actually proves the claim, or whether the work is genuinely finished.
+Those are judgement calls, and a regular expression that imitated them would
+produce confident output with nothing behind it. That would break the
+[Safety boundary](#safety-boundary) below: `loopuccino` reports structure and
+does not vouch for truth.
 
 ## Diagnostics and exit codes
 
@@ -88,6 +124,15 @@ Start from the synthetic template in [`template/handoff.md`](template/handoff.md
 - `RESUME-001`: blocked handoff is missing a reason, owner, or decision.
 - `RESUME-002`: next action has no explicit target or command.
 - `EVIDENCE-001`: non-final state has no passing verification result; this is a warning.
+
+With `--contract`:
+
+- `CONTRACT-001`: a loop contract slot is not declared.
+- `CONTRACT-002`: a declared slot has no content.
+- `CONTRACT-003`: a declared slot still holds only unfilled `<placeholder>` text.
+- `CONTRACT-004`: `Acceptance evidence` labels no `Structural`, `Semantic`,
+  `Operational`, or `Success` line; this is a warning, because a label is only
+  weak evidence that the planes were actually separated.
 
 | Exit code | Meaning |
 |---:|---|
@@ -101,11 +146,15 @@ Start from the synthetic template in [`template/handoff.md`](template/handoff.md
 `loopuccino` is deliberately local and deterministic:
 
 - It uses only the Python standard library at runtime.
-- It reads one Markdown file and writes nothing.
+- `check` reads one Markdown file and writes nothing.
+- `init` writes one file at the path you name, and will not replace an existing
+  file unless you pass `--force`.
 - It does not execute commands found in the handoff.
 - It does not inspect Git or the filesystem beyond reading the input path.
 - It does not scan secrets, call a model, make network requests, or upload content.
 - It emits human-readable output only.
+- It judges the structure of what a document declares. It never judges whether
+  those declarations are true, adequate, or well chosen.
 
 ## Development
 

@@ -3,8 +3,9 @@ from __future__ import annotations
 import re
 from typing import Dict, FrozenSet, List, Optional
 
+from .contract import validate_contract
 from .model import Diagnostic, HandoffDocument, Section
-from .parser import parse_key_values, strip_html_comments
+from .parser import parse_key_values, visible_text
 
 REQUIRED_SECTIONS = (
     "state",
@@ -63,7 +64,7 @@ BLOCKED_FIELDS = ("reason", "owner", "decision_needed")
 def _visible_body(section: Optional[Section]) -> str:
     if section is None:
         return ""
-    return strip_html_comments(section.body).strip()
+    return visible_text(section.body)
 
 
 def _diagnostic(
@@ -148,7 +149,13 @@ def _validate_blocked(document: HandoffDocument) -> List[Diagnostic]:
     ]
 
 
-def validate(document: HandoffDocument) -> List[Diagnostic]:
+def validate(document: HandoffDocument, contract: bool = False) -> List[Diagnostic]:
+    """Validate the handoff contract, and the loop contract when asked.
+
+    The loop contract layer is opt-in. Without ``contract`` the returned
+    diagnostics are exactly the handoff contract diagnostics, so a document that
+    never adopted the loop contract is never failed for omitting it.
+    """
     diagnostics: List[Diagnostic] = []
     for required in REQUIRED_SECTIONS:
         section = document.sections.get(required)
@@ -237,4 +244,7 @@ def validate(document: HandoffDocument) -> List[Diagnostic]:
                 or document.sections.get("resume command"),
             )
         )
+
+    if contract:
+        diagnostics.extend(validate_contract(document))
     return diagnostics

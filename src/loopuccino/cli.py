@@ -9,6 +9,9 @@ from . import __version__
 from .checker import validate
 from .model import Diagnostic
 from .parser import parse_markdown
+from .scaffold import write_handoff
+
+DEFAULT_HANDOFF_PATH = "handoff.md"
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -27,12 +30,27 @@ def build_parser() -> argparse.ArgumentParser:
         help="check one handoff Markdown file",
     )
     check_parser.add_argument("path", nargs="?")
+    check_parser.add_argument(
+        "--contract",
+        action="store_true",
+        help="also check the five loop contract slots",
+    )
+    init_parser = subparsers.add_parser(
+        "init",
+        help="write a starter handoff Markdown file",
+    )
+    init_parser.add_argument("path", nargs="?", default=DEFAULT_HANDOFF_PATH)
+    init_parser.add_argument(
+        "--force",
+        action="store_true",
+        help="overwrite an existing file",
+    )
     return parser
 
 
 def format_diagnostic(diagnostic: Diagnostic) -> str:
     location = "line {0}".format(diagnostic.line) if diagnostic.line else ""
-    return "{0:<5} {1:<11} {2:<8} {3}".format(
+    return "{0:<5} {1:<12} {2:<8} {3}".format(
         diagnostic.severity,
         diagnostic.code,
         location,
@@ -45,7 +63,7 @@ def render_result(path: Path, diagnostics: Sequence[Diagnostic]) -> str:
     warnings = sum(item.severity == "WARN" for item in diagnostics)
     lines = ["loopuccino check: {0}".format(path), ""]
     if errors == 0:
-        lines.append("PASS  CHECK-OK    Required handoff contract checks passed")
+        lines.append("PASS  CHECK-OK     Required handoff contract checks passed")
     lines.extend(format_diagnostic(item) for item in diagnostics)
     lines.extend(
         [
@@ -58,9 +76,28 @@ def render_result(path: Path, diagnostics: Sequence[Diagnostic]) -> str:
     return "\n".join(lines)
 
 
+def run_init(args: argparse.Namespace) -> int:
+    path = Path(args.path)
+    try:
+        write_handoff(path, force=args.force)
+    except FileExistsError:
+        print(
+            "loopuccino: {0} already exists; pass --force to overwrite".format(path),
+            file=sys.stderr,
+        )
+        return 2
+    except (OSError, UnicodeError) as exc:
+        print("loopuccino: cannot write {0}: {1}".format(path, exc), file=sys.stderr)
+        return 2
+    print("loopuccino init: wrote {0}".format(path))
+    return 0
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+    if args.command == "init":
+        return run_init(args)
     if args.command != "check":
         parser.print_help(sys.stderr)
         return 2
@@ -75,7 +112,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return 2
 
     try:
-        diagnostics = validate(parse_markdown(text, path))
+        diagnostics = validate(parse_markdown(text, path), contract=args.contract)
     except Exception as exc:
         print("loopuccino: unexpected checker error: {0}".format(exc), file=sys.stderr)
         return 3
