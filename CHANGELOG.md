@@ -12,6 +12,12 @@ All notable changes to this project are recorded here. The format follows
   square symbol-only mark. Both are pure vectors with no external font, image,
   or script reference, and use a mid-tone palette that stays legible on light
   and dark backgrounds.
+- The Agent Skill now presents a contract card before `durable` and
+  `orchestrated` work and waits for one approval per contract; `micro` work
+  states its contract in one line and proceeds. The approved card is saved
+  from the revised `assets/loop-contract.md` template as a
+  handoff-compatible file that `loopuccino check <file> --contract`
+  validates, and unattended loops list it as a BOOT artifact.
 
 ### Changed
 

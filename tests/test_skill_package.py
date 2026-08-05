@@ -46,3 +46,12 @@ def test_harness_reference_and_templates_exist():
     assert "{{ORACLE_COMMANDS}}" in goal.read_text(encoding="utf-8")
     skill_text = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
     assert "references/claude-code-goal-loop.md" in skill_text
+
+
+def test_contract_card_gate_present():
+    text = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+    assert "## Contract card and approval gate" in text
+    assert "Assumptions" in text
+    assert "loopuccino check" in text
+    goal = (SKILL_DIR / "references" / "templates" / "goal.md").read_text(encoding="utf-8")
+    assert "contract card" in goal

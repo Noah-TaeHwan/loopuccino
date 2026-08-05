@@ -65,6 +65,35 @@ reviews, comparisons, or reconciliations, read
 add requirements only to the tasks that need them. Use them to select necessary
 details; never reproduce an adapter wholesale.
 
+## Contract card and approval gate
+
+`micro` work needs no card: state the contract in one line (outcome, check,
+stop) and proceed.
+
+Before acting on `durable` or `orchestrated` work, present a **contract
+card** in the user's language and wait for one approval. The card shows: the
+mode and why; outcome and non-goals; authority and action boundary; current
+state and next action; acceptance evidence; bounds, stopping, and handoff;
+and **Assumptions** — everything filled in without asking. Use the host's
+question UI when it has one; otherwise accept a plain text approval. If the
+user explicitly waives the card, record the waiver as the approval and
+proceed.
+
+Approval is per contract, not per iteration: one approval covers every
+iteration, re-entry, and worker dispatch of that loop. Re-present the card
+only when the contract itself changes — outcome/non-goals, authority,
+acceptance evidence, or bounds. Current-state updates never require
+re-approval.
+
+Save the approved card as the loop's contract file (default
+`loop-contract.md`, from the [card template](assets/loop-contract.md)). The
+card is the loop's first handoff: it must pass
+`loopuccino check <file> --contract` immediately after saving, it grows into
+the living handoff as the loop runs, and unattended loops list it as a BOOT
+artifact. If the user asks for an interview ("interview", "인터뷰"), fill the
+card together through questions instead of assumptions; the detailed
+interview flow is a future reference.
+
 ## Run the loop
 
 ```text
