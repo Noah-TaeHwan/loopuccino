@@ -99,3 +99,16 @@ def test_loop_log_guidance_present():
     ledger = (SKILL_DIR / "references" / "ledger-patterns.md").read_text(encoding="utf-8")
     assert "loop-log.jsonl" in ledger
     assert "structure, not content" in ledger.lower() or "structure rather than content" in ledger.lower()
+
+
+def test_retrospective_guidance_present():
+    skill = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+    assert "## Retrospectives" in skill
+    assert "loop-lessons.md" in skill
+    ledger = (SKILL_DIR / "references" / "ledger-patterns.md").read_text(encoding="utf-8")
+    assert "### Lesson:" in ledger
+    orch = (SKILL_DIR / "references" / "orchestration.md").read_text(encoding="utf-8")
+    assert "dispatch brief" in orch.lower()
+    assert (SKILL_DIR / "assets" / "loop-lessons.md").is_file()
+    basis = (SKILL_DIR / "references" / "research-basis.md").read_text(encoding="utf-8")
+    assert "Self-Correct" in basis

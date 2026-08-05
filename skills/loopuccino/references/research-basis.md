@@ -64,11 +64,30 @@ much as what we adopted. Each entry: the source, and what we took.
   whose status surface is an append-only progress file the user can
   tail, plus plan checkboxes; no fixed-interval reporting.
 
+## Retrospectives and self-improvement
+
+- [Reflexion](https://arxiv.org/abs/2303.11366) — verbal self-reflection
+  appended to a bounded episodic memory (one to three entries) improves
+  the next trial; the bound is deliberate.
+- [Self-Refine](https://arxiv.org/abs/2303.17651) — feedback helps when
+  it is actionable and specific, measured against generic feedback.
+- [Generative Agents](https://arxiv.org/abs/2304.03442) — reflections
+  trigger on accumulated importance, and each insight cites the
+  observation records it derives from.
+- [Voyager](https://arxiv.org/abs/2305.16291) — lessons stored as
+  verified, reusable skills, with verification by a separate critic
+  instance.
+- [LLMs Cannot Self-Correct Reasoning Yet](https://arxiv.org/abs/2310.01798)
+  — the counter-evidence: without external feedback, self-correction
+  degrades performance. Retrospectives must cite external signals.
+
 ## Community loop harnesses
 
 - [Ralph](https://github.com/iannuttall/ralph) and
   [Loopgen](https://github.com/pro-vi/loopgen) — fresh iterations, file and
-  Git memory, a finite acceptance inventory.
+  Git memory, a finite acceptance inventory. Ralph also keeps guardrail
+  entries — a trigger, an instruction, and a reason — injected at the start
+  of every iteration, with curation between automatic capture and promotion.
 
 ## Rejected on evidence
 

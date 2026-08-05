@@ -176,6 +176,33 @@ adopted. Allow at most one challenge while the outcome and architecture baseline
 remain unchanged. Re-arm only after a material objective or architecture-phase
 change. Never create reviewer chains.
 
+## Retrospectives
+
+A retrospective distills what the loop has learned into instructions
+that change the next dispatch. Do not retrospect on a clock or after
+every round — no surveyed harness does. Trigger one when:
+
+- the no-progress counter fires (two rounds without improved evidence);
+- an acceptance-evidence axis completes (a milestone);
+- the loop terminates (always, briefly);
+- the user asks.
+
+A lesson is not a feeling. Each one names its trigger, the instruction
+that replaces the failing behavior, and the evidence event it came from
+— one or two lessons per retrospective, appended to `loop-lessons.md`
+beside the card (see [Ledger patterns](references/ledger-patterns.md)
+for the schema and caps). Ground every lesson in an external signal —
+an oracle result, a measurement, a user correction. A model reflecting
+on its own unverified reasoning degrades it; the published evidence on
+this is unambiguous.
+
+A lesson that is never re-read is decoration. The next dispatch brief
+lists the lessons file as required reading, and a lesson confirmed
+twice is promoted into the card's rules by the coordinator —
+accumulation is automatic, promotion is curated. On stall
+retrospectives, state the root cause of the failure before revising the
+plan, and revise facts and plan as separate steps.
+
 ## Stop and report truthfully
 
 `COMPLETED` is allowed only when the task-specific success conjunction was
@@ -221,6 +248,7 @@ can reuse the same templates; only the command surface differs.
 - [Research basis](references/research-basis.md)
 - [Source-grounded review](references/source-grounded-review.md)
 - [Loop contract template](assets/loop-contract.md)
+- [Loop lessons template](assets/loop-lessons.md)
 - [Kickoff meta-prompt template](assets/kickoff-meta-prompt.md)
 - [Claude Code goal/loop](references/claude-code-goal-loop.md)
 - [Goal template](references/templates/goal.md)

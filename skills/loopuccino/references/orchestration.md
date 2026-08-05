@@ -28,6 +28,23 @@ observable receipts:
 If the runtime cannot prove a receipt required for safe work, reduce the design
 or remain single-agent.
 
+## Dispatch and report contracts
+
+A dispatch brief names four things: the objective, the output format,
+the tools and sources to use, and the task boundary. Briefs missing one
+of these produce duplicated work and gaps. Required reading in every
+brief: the contract card and the lessons file, in that order, before
+any work.
+
+A worker's terminal report answers the coordinator's decision fields
+with machine answers and short reasons: deviations from the brief
+(count and list), open questions, each oracle's result, and blockers.
+The coordinator branches on the answers; the reasons are the audit
+trail. Scale dispatch effort to the task — one worker with few calls
+for a simple check, parallel workers only for disjoint evidence — and
+when parallel workers touch the same artifact, share their traces, not
+just summaries.
+
 ## Worker brief
 
 Each brief contains only:
