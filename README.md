@@ -38,6 +38,28 @@ For development, install the test extra in a virtual environment:
 uv sync --extra test
 ```
 
+## Agent Skill
+
+The repository also ships loopuccino as an [Agent Skill](skills/loopuccino/SKILL.md):
+a loop-engineering method for iterative, long-running, resumable, or
+multi-agent AI work — evidence-closed completion, explicit stopping, recovery,
+and handoff. The CLI below is the deterministic gate the skill uses for
+checkpoint and handoff documents.
+
+Wire the skill into your agents from a checkout of this repository:
+
+```bash
+loopuccino install --platform claude --apply   # ~/.claude/skills/loopuccino
+loopuccino install --platform codex --apply    # ~/.codex/skills/loopuccino
+loopuccino install --platform agents --apply   # ~/.agents/skills/loopuccino
+loopuccino install --platform hermes --dest <your-repo>/hermes/skills --apply
+```
+
+Without `--apply` the command only reports each target's state (`OK`,
+`MISSING`, `STALE`, `CONFLICT`). Symlink platforms track the checkout;
+`hermes` writes a copy that you commit and redeploy in its own repository.
+Real directories at a target path are never touched.
+
 ## Usage
 
 Write a starter handoff:
