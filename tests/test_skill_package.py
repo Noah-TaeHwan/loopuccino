@@ -55,3 +55,13 @@ def test_contract_card_gate_present():
     assert "loopuccino check" in text
     goal = (SKILL_DIR / "references" / "templates" / "goal.md").read_text(encoding="utf-8")
     assert "contract card" in goal
+
+
+def test_interview_mode_reference_present():
+    ref = SKILL_DIR / "references" / "interview.md"
+    assert ref.is_file()
+    ref_text = ref.read_text(encoding="utf-8")
+    assert "five questions" in ref_text.lower()
+    skill_text = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+    assert "references/interview.md" in skill_text
+    assert "future reference" not in skill_text

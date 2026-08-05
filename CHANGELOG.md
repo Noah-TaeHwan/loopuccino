@@ -18,6 +18,10 @@ All notable changes to this project are recorded here. The format follows
   from the revised `assets/loop-contract.md` template as a
   handoff-compatible file that `loopuccino check <file> --contract`
   validates, and unattended loops list it as a BOOT artifact.
+- An opt-in interview mode: on explicit request — or offered once when two
+  or more core contract slots would rest on assumptions — a fixed
+  five-question skeleton fills the contract card with the user's answers,
+  then rejoins the card approval gate unchanged.
 
 ### Changed
 
