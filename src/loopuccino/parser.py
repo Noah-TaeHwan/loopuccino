@@ -21,6 +21,10 @@ def strip_html_comments(value: str) -> str:
     return HTML_COMMENT_RE.sub("", value)
 
 
+def visible_text(body: str) -> str:
+    return strip_html_comments(body).strip()
+
+
 def parse_key_values(body: str) -> Dict[str, str]:
     values: Dict[str, str] = {}
     for line in body.splitlines():
