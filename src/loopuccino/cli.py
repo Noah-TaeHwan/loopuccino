@@ -1,12 +1,20 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from pathlib import Path
 from typing import Optional, Sequence
 
 from . import __version__
 from .checker import validate
+from .install import (
+    SKILL_NAME,
+    apply_target,
+    inspect_target,
+    resolve_skill_source,
+    target_path,
+)
 from .model import Diagnostic
 from .parser import parse_markdown
 from .scaffold import write_handoff
@@ -44,6 +52,33 @@ def build_parser() -> argparse.ArgumentParser:
         "--force",
         action="store_true",
         help="overwrite an existing file",
+    )
+    install_parser = subparsers.add_parser(
+        "install",
+        help="wire the loopuccino Agent Skill into agent skill directories",
+    )
+    install_parser.add_argument(
+        "--platform",
+        required=True,
+        choices=["claude", "codex", "agents", "hermes"],
+    )
+    install_parser.add_argument(
+        "--apply",
+        action="store_true",
+        help="perform the change (default: report only)",
+    )
+    install_parser.add_argument(
+        "--force",
+        action="store_true",
+        help="replace a stale symlink or refresh an existing hermes copy",
+    )
+    install_parser.add_argument(
+        "--dest",
+        help="hermes skills directory (required for --platform hermes)",
+    )
+    install_parser.add_argument(
+        "--skill-dir",
+        help="explicit path to the skills/loopuccino package",
     )
     return parser
 
@@ -93,11 +128,46 @@ def run_init(args: argparse.Namespace) -> int:
     return 0
 
 
+def run_install(args: argparse.Namespace) -> int:
+    try:
+        source = resolve_skill_source(
+            Path(args.skill_dir) if args.skill_dir else None, Path.cwd()
+        )
+    except FileNotFoundError as exc:
+        print("loopuccino: {0}".format(exc), file=sys.stderr)
+        return 2
+    home = Path(os.environ.get("LOOPUCCINO_HOME") or Path.home())
+    try:
+        path = target_path(args.platform, home, Path(args.dest) if args.dest else None)
+    except ValueError as exc:
+        print("loopuccino: {0}".format(exc), file=sys.stderr)
+        return 2
+    state = inspect_target(args.platform, path, source)
+    if args.apply:
+        state = apply_target(state, source, force=args.force)
+    print("loopuccino install: platform={0}".format(args.platform))
+    print("source  {0}".format(source))
+    print("target  {0}".format(path))
+    print("status  {0:<8} {1}".format(state.status, state.detail))
+    if not args.apply and state.status != "OK":
+        print("run again with --apply to perform the change")
+    if args.apply and state.status == "STALE":
+        print("pass --force to replace the stale symlink")
+    if args.platform == "hermes" and state.status == "OK" and args.apply:
+        print(
+            "hermes copy written; commit it in the destination repository "
+            "and redeploy so the runtime picks it up"
+        )
+    return 0 if state.status == "OK" else 1
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     if args.command == "init":
         return run_init(args)
+    if args.command == "install":
+        return run_install(args)
     if args.command != "check":
         parser.print_help(sys.stderr)
         return 2
