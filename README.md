@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/brand/loopuccino-logo.svg" width="420" alt="loopuccino">
+  <img src="https://raw.githubusercontent.com/Noah-TaeHwan/loopuccino/main/assets/brand/loopuccino-logo.svg" width="420" alt="loopuccino">
 </p>
 
 <p align="center"><em>Brew a better handoff.</em></p>
@@ -7,6 +7,7 @@
 <p align="center">
   <a href="https://github.com/Noah-TaeHwan/loopuccino/actions/workflows/ci.yml"><img src="https://github.com/Noah-TaeHwan/loopuccino/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/Noah-TaeHwan/loopuccino/releases"><img src="https://img.shields.io/github/v/release/Noah-TaeHwan/loopuccino" alt="Release"></a>
+  <a href="https://pypi.org/project/loopuccino/"><img src="https://img.shields.io/pypi/v/loopuccino" alt="PyPI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/Noah-TaeHwan/loopuccino" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/python-3.9%20%E2%80%93%203.13-blue" alt="Python 3.9 through 3.13">
 </p>
@@ -24,12 +25,14 @@ reports whether the next session can resume from it without guessing.
 
 ```bash
 git clone https://github.com/Noah-TaeHwan/loopuccino.git && cd loopuccino
-uv tool install .                                 # or: pipx install .
+pipx install loopuccino                          # or: uv tool install loopuccino
 loopuccino install --platform claude --apply      # -> ~/.claude/skills/loopuccino
 ```
 
-Start a new session in your agent and `/loopuccino` is available. `loopuccino`
-is not published to a package index yet, so installation is from a checkout.
+Start a new session in your agent and `/loopuccino` is available. The CLI is
+published to PyPI (`pipx install loopuccino` / `uv tool install loopuccino`);
+the Agent Skill wires in from the checkout via `loopuccino install`, which
+symlinks the skill directory from the repository source.
 
 ## The CLI
 
@@ -301,7 +304,8 @@ suite across that matrix. Released changes are recorded in
 `loopuccino` is pronounced **loop-oo-CHEE-no** — loop plus cappuccino, which is
 also what the mark draws: steam off the crema tracing a loop. The canonical
 spelling is lowercase `loopuccino` for the brand, package, repository, and
-command. Brand files live in [`assets/brand/`](assets/brand).
+command. Brand files live in
+[`assets/brand/`](https://github.com/Noah-TaeHwan/loopuccino/tree/main/assets/brand).
 
 ## License
 
