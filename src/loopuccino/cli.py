@@ -22,6 +22,7 @@ from .parser import parse_markdown
 from .scaffold import write_handoff
 from .status import StatusError, read_status, render_status
 from .update import (
+    apply_actions,
     apply_update,
     build_report,
     fetch_latest_release,
@@ -239,8 +240,8 @@ def run_update(args: argparse.Namespace) -> int:
     print(render_report(report))
     if not args.apply:
         return 0
-    if not report.actions:
-        print("nothing to apply")
+    if not apply_actions(report):
+        print("nothing for --apply to do" if report.actions else "nothing to apply")
         return 0
     code, lines = apply_update(
         checkout, home, lambda cmd: subprocess.run(cmd, capture_output=True, text=True)

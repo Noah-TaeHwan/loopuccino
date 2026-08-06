@@ -175,6 +175,16 @@ def build_report(
     )
 
 
+def apply_actions(report: UpdateReport) -> List[str]:
+    """Actions ``--apply`` can actually perform: pull and reinstall.
+    Skill-wiring fixes are prescriptions for ``loopuccino install``."""
+    return [
+        action
+        for action in report.actions
+        if action.startswith(("git pull", "reinstall the CLI"))
+    ]
+
+
 def render_report(report: UpdateReport) -> str:
     lines = ["loopuccino update: checkout {0}".format(report.checkout)]
     lines.append("cli      {0} (installed)".format(report.cli_version))
@@ -192,8 +202,10 @@ def render_report(report: UpdateReport) -> str:
     lines.append("verdict  {0}".format(report.verdict))
     for action in report.actions:
         lines.append("action   {0}".format(action))
-    if report.actions:
+    if apply_actions(report):
         lines.append("run again with --apply to perform the update")
+    elif report.actions:
+        lines.append("nothing for --apply to do; run the install commands above")
     return "\n".join(lines)
 
 

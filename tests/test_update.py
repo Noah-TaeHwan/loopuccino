@@ -6,7 +6,7 @@ from pathlib import Path
 
 from loopuccino.cli import main
 from loopuccino.install import TargetState
-from loopuccino.update import apply_update, build_report, detect_reinstall_command, fetch_latest_release, find_checkout, parse_version, read_checkout_version, render_report
+from loopuccino.update import apply_actions, apply_update, build_report, detect_reinstall_command, fetch_latest_release, find_checkout, parse_version, read_checkout_version, render_report
 
 
 def make_checkout(root: Path, version: str = "0.9.0") -> Path:
@@ -251,3 +251,38 @@ def test_cli_update_reports_without_network(tmp_path, monkeypatch, capsys):
     captured = capsys.readouterr()
     assert "latest   unavailable" in captured.out
     assert "cli " in captured.out
+
+
+def test_render_report_wiring_only_actions_suppresses_apply_hint():
+    stale = TargetState("codex", Path("/tmp/y"), "STALE", "symlink -> /old")
+    report = build_report(Path("/co"), "0.9.0", "0.9.0", "0.9.0", [stale])
+    text = render_report(report)
+    assert "nothing for --apply to do" in text
+    assert "run again with --apply" not in text
+
+
+def test_apply_actions_filters_wiring_prescriptions():
+    stale = TargetState("codex", Path("/tmp/y"), "STALE", "symlink -> /old")
+    report = build_report(Path("/co"), "0.8.0", "0.9.0", None, [stale])
+    actions = apply_actions(report)
+    assert actions == ["reinstall the CLI from /co"]
+
+
+def test_cli_update_apply_skips_when_only_wiring_actions(tmp_path, monkeypatch, capsys):
+    checkout = make_checkout(tmp_path, version="0.9.0")
+    home = tmp_path / "home"
+    link = home / ".claude" / "skills" / "loopuccino"
+    link.parent.mkdir(parents=True)
+    link.symlink_to(tmp_path / "nowhere")
+    monkeypatch.setenv("LOOPUCCINO_HOME", str(home))
+    monkeypatch.setattr("loopuccino.cli.fetch_latest_release", lambda: None)
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("subprocess must not run")
+
+    monkeypatch.setattr("loopuccino.cli.subprocess.run", forbidden)
+    monkeypatch.chdir(checkout)
+    monkeypatch.setattr("loopuccino.cli.__version__", "0.9.0")
+    assert main(["update", "--apply"]) == 0
+    captured = capsys.readouterr()
+    assert "nothing for --apply to do" in captured.out
