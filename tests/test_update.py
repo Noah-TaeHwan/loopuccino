@@ -3,7 +3,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from loopuccino.update import fetch_latest_release, find_checkout, parse_version, read_checkout_version
+from loopuccino.install import TargetState
+from loopuccino.update import build_report, fetch_latest_release, find_checkout, parse_version, read_checkout_version, render_report
 
 
 def make_checkout(root: Path, version: str = "0.9.0") -> Path:
@@ -91,3 +92,45 @@ def test_parse_version():
     assert parse_version("0.9.0") == (0, 9, 0)
     assert parse_version("v0.10.1") == (0, 10, 1)
     assert parse_version("garbage") is None
+
+
+OK_STATE = TargetState("claude", Path("/tmp/x"), "OK", "symlink -> /tmp/co")
+
+
+def test_build_report_up_to_date():
+    report = build_report(Path("/co"), "0.9.0", "0.9.0", "0.9.0", [OK_STATE])
+    assert report.verdict.startswith("up to date")
+    assert report.actions == []
+
+
+def test_build_report_cli_stale():
+    report = build_report(Path("/co"), "0.8.0", "0.9.0", "0.9.0", [OK_STATE])
+    assert "cli 0.8.0 < checkout 0.9.0" in report.verdict
+    assert any("reinstall" in action for action in report.actions)
+
+
+def test_build_report_checkout_stale():
+    report = build_report(Path("/co"), "0.9.0", "0.9.0", "0.10.0", [OK_STATE])
+    assert "checkout 0.9.0 < latest 0.10.0" in report.verdict
+    assert any("git pull" in action for action in report.actions)
+
+
+def test_build_report_offline_falls_back_to_local():
+    report = build_report(Path("/co"), "0.8.0", "0.9.0", None, [OK_STATE])
+    assert "cli 0.8.0 < checkout 0.9.0" in report.verdict
+
+
+def test_build_report_flags_stale_skill_wiring():
+    stale = TargetState("codex", Path("/tmp/y"), "STALE", "symlink -> /old")
+    report = build_report(Path("/co"), "0.9.0", "0.9.0", "0.9.0", [OK_STATE, stale])
+    assert any("codex" in action for action in report.actions)
+
+
+def test_render_report_contains_all_layers():
+    report = build_report(Path("/co"), "0.8.0", "0.9.0", None, [OK_STATE])
+    text = render_report(report)
+    assert "cli      0.8.0" in text
+    assert "checkout 0.9.0" in text
+    assert "latest   unavailable" in text
+    assert "skill    claude" in text
+    assert "verdict" in text

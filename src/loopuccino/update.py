@@ -9,10 +9,11 @@ from __future__ import annotations
 import json
 import re
 import urllib.request
+from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Callable, Optional, Tuple
+from typing import Callable, List, Optional, Tuple
 
-from .install import SKILL_NAME, SYMLINK_PLATFORMS
+from .install import SKILL_NAME, SYMLINK_PLATFORMS, TargetState
 
 UV_TOOL_DIR_RELATIVE = Path(".local/share/uv/tools")
 
@@ -107,3 +108,89 @@ def parse_version(text: str) -> Optional[Tuple[int, ...]]:
         return tuple(int(part) for part in cleaned.split("."))
     except ValueError:
         return None
+
+
+@dataclass(frozen=True)
+class UpdateReport:
+    checkout: Path
+    cli_version: str
+    checkout_version: Optional[str]
+    latest_release: Optional[str]
+    skill_states: List[TargetState] = field(default_factory=list)
+    verdict: str = ""
+    actions: List[str] = field(default_factory=list)
+
+
+def _older(left: Optional[str], right: Optional[str]) -> bool:
+    """True when ``left`` is a strictly older version than ``right``."""
+    if left is None or right is None:
+        return False
+    left_parsed = parse_version(left)
+    right_parsed = parse_version(right)
+    if left_parsed is None or right_parsed is None:
+        return left != right
+    return left_parsed < right_parsed
+
+
+def build_report(
+    checkout: Path,
+    cli_version: str,
+    checkout_version: Optional[str],
+    latest_release: Optional[str],
+    skill_states: List[TargetState],
+) -> UpdateReport:
+    verdicts = []
+    actions = []
+    if checkout_version is None:
+        verdicts.append("cannot read the checkout version from pyproject.toml")
+    if _older(checkout_version, latest_release):
+        verdicts.append(
+            "checkout {0} < latest {1}".format(checkout_version, latest_release)
+        )
+        actions.append("git pull --ff-only in {0}".format(checkout))
+    if checkout_version is not None and cli_version != checkout_version:
+        verdicts.append(
+            "cli {0} < checkout {1}".format(cli_version, checkout_version)
+            if _older(cli_version, checkout_version)
+            else "cli {0} != checkout {1}".format(cli_version, checkout_version)
+        )
+        actions.append("reinstall the CLI from {0}".format(checkout))
+    for state in skill_states:
+        if state.status != "OK":
+            actions.append(
+                "fix {0} skill wiring ({1}): loopuccino install --platform {0} --apply".format(
+                    state.platform, state.status
+                )
+            )
+    verdict = "; ".join(verdicts) if verdicts else "up to date"
+    return UpdateReport(
+        checkout=checkout,
+        cli_version=cli_version,
+        checkout_version=checkout_version,
+        latest_release=latest_release,
+        skill_states=skill_states,
+        verdict=verdict,
+        actions=actions,
+    )
+
+
+def render_report(report: UpdateReport) -> str:
+    lines = ["loopuccino update: checkout {0}".format(report.checkout)]
+    lines.append("cli      {0} (installed)".format(report.cli_version))
+    lines.append(
+        "checkout {0} (pyproject)".format(report.checkout_version or "unknown")
+    )
+    if report.latest_release is None:
+        lines.append("latest   unavailable (offline or rate-limited)")
+    else:
+        lines.append("latest   {0} (github)".format(report.latest_release))
+    for state in report.skill_states:
+        lines.append(
+            "skill    {0:<7} {1:<8} {2}".format(state.platform, state.status, state.detail)
+        )
+    lines.append("verdict  {0}".format(report.verdict))
+    for action in report.actions:
+        lines.append("action   {0}".format(action))
+    if report.actions:
+        lines.append("run again with --apply to perform the update")
+    return "\n".join(lines)
