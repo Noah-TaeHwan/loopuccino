@@ -58,6 +58,22 @@ approval-gated. Commit at every settled transition so the unrecorded window
 stays small: a coordinator can die mid-loop (usage limits, crashes), and the
 next one resumes from ledgers, not from memory.
 
+## Execution tier mapping
+
+The card's model-neutral tier vocabulary
+([Execution tier](execution-tier.md)) maps to real knobs on this
+harness:
+
+| Card declares | Claude Code knob |
+|---|---|
+| capability tier (`deep`/`standard`/`light`) | `model` on the Agent tool or Workflow `agent()`: resolve to the strongest, default, and fastest model identifiers the installed harness currently offers — never hard-code model names in the card |
+| effort (`high`/`medium`/`low`) | `effort` on the same calls, using the harness's current scale; omit when the harness exposes no effort knob |
+
+The coordinator inherits the session's model unless the card declares
+otherwise. Workers confirm the applied model and effort in their start
+receipt; a mismatch with the card's declaration is BLOCKED, never a
+silent downgrade (trap 3 below).
+
 ## Worker dispatch traps (all observed in production)
 
 1. **Prompt-injection boot race** — an injected prompt can sit unsubmitted in

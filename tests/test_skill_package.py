@@ -133,3 +133,9 @@ def test_execution_tier_in_skill_gate():
 def test_execution_tier_in_dispatch_brief():
     orch = (SKILL_DIR / "references" / "orchestration.md").read_text(encoding="utf-8")
     assert "execution tier" in orch.lower()
+
+
+def test_execution_tier_harness_mapping():
+    adapter = (SKILL_DIR / "references" / "claude-code-goal-loop.md").read_text(encoding="utf-8")
+    assert "## Execution tier mapping" in adapter
+    assert "execution-tier.md" in adapter
