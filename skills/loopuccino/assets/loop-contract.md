@@ -26,6 +26,12 @@ is saved.
 - Conflict policy: `<precedence, escalation, or bounded assumption>`
 - Decision split: `<decision classes that return to the user; the rest is decided in the loop and recorded here with grounds>`
 
+## Execution tier
+
+- coordinator: `<deep | standard | light>` / `<high | medium | low>` effort
+- workers: `<deep | standard | light>` / `<high | medium | low>` effort — `durable` work declares one `executor:` line instead
+- grounds: `<the stated signal behind this recommendation>`
+
 ## Assumptions
 
 - `<everything filled in without asking, and why each is safe>`

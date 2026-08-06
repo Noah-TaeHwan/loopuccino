@@ -36,6 +36,10 @@ FILLED_INSTANCE = """# Loop contract — demo-loop
 - Approval required: adding a dependency, deleting files, widening scope.
 - Conflict policy: follow precedence, otherwise record a bounded assumption.
 
+## Execution tier
+- executor: standard / medium
+- grounds: ordinary work, no irreversible acts, no cost constraint stated
+
 ## Assumptions
 - The existing test runner configuration is authoritative and unchanged.
 
@@ -100,3 +104,7 @@ def test_filled_instance_passes_full_contract_check():
     diagnostics = validate(parse_markdown(FILLED_INSTANCE, Path("card.md")), contract=True)
     errors = [d for d in diagnostics if d.severity == "ERROR"]
     assert errors == [], "card instance must pass: {0}".format(errors)
+
+
+def test_template_declares_execution_tier():
+    assert "execution tier" in template_headings()
