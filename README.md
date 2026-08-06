@@ -99,6 +99,23 @@ status  OK       symlink -> ~/src/loopuccino/skills/loopuccino
 
 Both paths print in full; they are shortened to `~` here.
 
+`loopuccino update` reports whether the installed CLI, the checkout, and
+the skill wiring are in sync, and checks GitHub for a newer release
+(offline is fine — the check degrades to local-only). Nothing changes
+without `--apply`, which pulls the checkout and reinstalls the CLI:
+
+```console
+$ loopuccino update
+loopuccino update: checkout ~/src/loopuccino
+cli      0.8.0 (installed)
+checkout 0.9.0 (pyproject)
+latest   0.9.0 (github)
+skill    claude  OK       symlink -> ~/src/loopuccino/skills/loopuccino
+verdict  cli 0.8.0 < checkout 0.9.0
+action   reinstall the CLI from ~/src/loopuccino
+run again with --apply to perform the update
+```
+
 ## The handoff contract
 
 The file must contain these H2 sections:
@@ -253,6 +270,11 @@ With `--contract`:
 - `init` writes one file at the path you name, and will not replace an existing
   file unless you pass `--force`.
 - `install` only touches the filesystem: no network, Git, or shell calls.
+- `update` is the one command that reaches further: it may query the
+  GitHub releases API (a single read-only request; nothing is uploaded),
+  and with `--apply` it runs `git pull --ff-only` and reinstalls the
+  CLI. `check`, `init`, `status`, and `install` never touch the network,
+  Git, or a shell.
 - It does not execute commands found in the handoff.
 - It does not inspect Git or the filesystem beyond reading the input path.
 - It does not scan secrets, call a model, make network requests, or upload content.
