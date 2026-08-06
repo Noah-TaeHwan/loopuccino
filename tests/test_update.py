@@ -149,6 +149,15 @@ def fake_runner_factory(calls, returncode=0, stdout="", stderr=""):
     return fake_runner
 
 
+def sequenced_runner_factory(calls, returncodes):
+    def fake_runner(cmd):
+        calls.append(cmd)
+        code = returncodes[len(calls) - 1]
+        return subprocess.CompletedProcess(cmd, code, stdout="", stderr="boom")
+
+    return fake_runner
+
+
 def test_detect_reinstall_command_with_uv_receipt(tmp_path):
     home = tmp_path / "home"
     make_uv_receipt_dir(home)
@@ -193,3 +202,26 @@ def test_apply_update_prescribes_when_manager_unknown(tmp_path):
     assert code == 1
     assert calls == [["git", "-C", "/co", "pull", "--ff-only"]]
     assert any("uv tool install --reinstall /co" in line for line in lines)
+
+
+def test_apply_update_stops_on_reinstall_failure(tmp_path):
+    home = tmp_path / "home"
+    make_uv_receipt_dir(home)
+    calls = []
+    code, lines = apply_update(
+        Path("/co"), home, sequenced_runner_factory(calls, [0, 1])
+    )
+    assert code == 1
+    assert len(calls) == 2
+    assert any("reinstall failed" in line for line in lines)
+
+
+def test_apply_update_warns_when_verify_fails(tmp_path):
+    home = tmp_path / "home"
+    make_uv_receipt_dir(home)
+    calls = []
+    code, lines = apply_update(
+        Path("/co"), home, sequenced_runner_factory(calls, [0, 0, 1])
+    )
+    assert code == 0
+    assert any("could not run the reinstalled CLI" in line for line in lines)
