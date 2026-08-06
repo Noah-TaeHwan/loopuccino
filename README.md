@@ -119,6 +119,16 @@ action   reinstall the CLI from ~/src/loopuccino
 run again with --apply to perform the update
 ```
 
+`update` and `install` resolve "this checkout" and the skill source from the
+**current working directory**, walking up to the nearest `skills/loopuccino`.
+When you keep more than one checkout (a main repo plus a worktree/workspace,
+for example) this matters: running `update` from inside one checkout reports
+`skill <platform> STALE symlink -> <other checkout>` — not because the wiring
+is broken, but because the source it compares against changed with your `cwd`.
+Verify the "wrong" target is actually the installed one before trusting the
+`--apply` prescription. To pin the source explicitly, run from the checkout
+you mean, or pass `--skill-dir <path>/skills/loopuccino` to `install`.
+
 ## The handoff contract
 
 The file must contain these H2 sections:
