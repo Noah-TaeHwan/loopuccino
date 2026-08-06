@@ -276,8 +276,10 @@ With `--contract`:
   CLI. `check`, `init`, `status`, and `install` never touch the network,
   Git, or a shell.
 - It does not execute commands found in the handoff.
-- It does not inspect Git or the filesystem beyond reading the input path.
-- It does not scan secrets, call a model, make network requests, or upload content.
+- Outside of `update`, it does not inspect Git or the filesystem beyond
+  reading the input path.
+- It does not scan secrets, call a model, or upload content. Outside of
+  `update`'s single read-only release check, it makes no network requests.
 - It emits human-readable output only.
 - It judges the structure of what a document declares. It never judges whether
   those declarations are true, adequate, or well chosen.
