@@ -1,6 +1,8 @@
 import subprocess
 import sys
 
+from loopuccino import __version__
+
 
 def run_cli(*args):
     return subprocess.run(
@@ -14,7 +16,7 @@ def run_cli(*args):
 def test_version_command_reports_project_name():
     result = run_cli("--version")
     assert result.returncode == 0
-    assert result.stdout.strip() == "loopuccino 0.9.0"
+    assert result.stdout.strip() == "loopuccino {0}".format(__version__)
 
 
 def test_check_valid_fixture_returns_zero_and_passes():
