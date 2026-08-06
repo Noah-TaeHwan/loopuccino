@@ -146,5 +146,7 @@ All notable changes to this project are recorded here. The format follows
 - A synthetic handoff template and fixture-based tests across Python 3.9
   through 3.13.
 
-No version has been published to a package index yet, and the repository has no
-release tags. The dates above are the dates each version landed on `main`.
+No version has been published to a package index yet. Versions from `0.3.0`
+onward are tagged (`v0.3.0` and up) and published as GitHub releases; `0.1.0`
+and `0.2.0` predate tagging. The dates above are the dates each version landed
+on `main`.
