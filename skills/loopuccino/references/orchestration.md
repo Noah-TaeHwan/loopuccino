@@ -54,6 +54,7 @@ Each brief contains only:
 - authoritative inputs;
 - expected artifact;
 - acceptance evidence and limits;
+- execution tier, from the card's declaration;
 - bound, escalation condition, and terminal receipt.
 
 ## Lifecycle

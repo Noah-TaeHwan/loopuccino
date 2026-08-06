@@ -128,3 +128,8 @@ def test_execution_tier_in_skill_gate():
     skill = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
     assert "Execution tier" in skill
     assert "references/execution-tier.md" in skill
+
+
+def test_execution_tier_in_dispatch_brief():
+    orch = (SKILL_DIR / "references" / "orchestration.md").read_text(encoding="utf-8")
+    assert "execution tier" in orch.lower()
