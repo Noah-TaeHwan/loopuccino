@@ -76,7 +76,12 @@ def apply_target(state: TargetState, source: Path, force: bool = False) -> Targe
     if state.platform == "hermes":
         if state.status == "OK" and not force:
             return state
-        if state.path.exists():
+        # A symlink at the target must be unlinked, not rmtree'd: shutil.rmtree
+        # refuses a top-level symlink and raises, so a refresh over a symlinked
+        # destination would crash instead of replacing it with the copy.
+        if state.path.is_symlink():
+            state.path.unlink()
+        elif state.path.exists():
             shutil.rmtree(state.path)
         shutil.copytree(source, state.path)
         return replace(state, status="OK", detail="copied from {0}".format(source))
