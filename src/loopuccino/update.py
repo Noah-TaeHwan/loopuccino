@@ -6,9 +6,11 @@ the CLI binary. Report mode is read-only; ``--apply`` performs changes.
 """
 from __future__ import annotations
 
+import json
 import re
+import urllib.request
 from pathlib import Path
-from typing import Optional
+from typing import Callable, Optional, Tuple
 
 from .install import SKILL_NAME, SYMLINK_PLATFORMS
 
@@ -66,3 +68,42 @@ def read_checkout_version(checkout: Path) -> Optional[str]:
         return None
     match = _VERSION_RE.search(text)
     return match.group(1) if match else None
+
+
+LATEST_RELEASE_URL = (
+    "https://api.github.com/repos/Noah-TaeHwan/loopuccino/releases/latest"
+)
+FETCH_TIMEOUT_SECONDS = 3.0
+
+
+def _default_fetcher(url: str) -> str:
+    request = urllib.request.Request(
+        url, headers={"Accept": "application/vnd.github+json"}
+    )
+    with urllib.request.urlopen(request, timeout=FETCH_TIMEOUT_SECONDS) as response:
+        return response.read().decode("utf-8")
+
+
+def fetch_latest_release(fetcher: Optional[Callable[[str], str]] = None) -> Optional[str]:
+    """Ask GitHub for the newest release tag. Any failure — offline,
+    timeout, bad payload — returns None; the report shows it as
+    unavailable instead of erroring."""
+    fetch = fetcher if fetcher is not None else _default_fetcher
+    try:
+        payload = json.loads(fetch(LATEST_RELEASE_URL))
+        tag = payload["tag_name"]
+    except Exception:
+        return None
+    if not isinstance(tag, str):
+        return None
+    return tag[1:] if tag.startswith("v") else tag
+
+
+def parse_version(text: str) -> Optional[Tuple[int, ...]]:
+    cleaned = text.strip()
+    if cleaned.startswith("v"):
+        cleaned = cleaned[1:]
+    try:
+        return tuple(int(part) for part in cleaned.split("."))
+    except ValueError:
+        return None

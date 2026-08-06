@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from loopuccino.update import find_checkout, read_checkout_version
+from loopuccino.update import fetch_latest_release, find_checkout, parse_version, read_checkout_version
 
 
 def make_checkout(root: Path, version: str = "0.9.0") -> Path:
@@ -66,3 +66,28 @@ def test_read_checkout_version(tmp_path):
 
 def test_read_checkout_version_missing_file(tmp_path):
     assert read_checkout_version(tmp_path) is None
+
+
+def test_fetch_latest_release_parses_tag():
+    def fake_fetcher(url):
+        assert "releases/latest" in url
+        return '{"tag_name": "v0.9.0", "name": "v0.9.0 - update"}'
+
+    assert fetch_latest_release(fetcher=fake_fetcher) == "0.9.0"
+
+
+def test_fetch_latest_release_returns_none_on_error():
+    def failing_fetcher(url):
+        raise OSError("offline")
+
+    assert fetch_latest_release(fetcher=failing_fetcher) is None
+
+
+def test_fetch_latest_release_returns_none_on_bad_json():
+    assert fetch_latest_release(fetcher=lambda url: "not json") is None
+
+
+def test_parse_version():
+    assert parse_version("0.9.0") == (0, 9, 0)
+    assert parse_version("v0.10.1") == (0, 10, 1)
+    assert parse_version("garbage") is None
