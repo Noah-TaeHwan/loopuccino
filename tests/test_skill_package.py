@@ -120,3 +120,9 @@ def test_execution_tier_reference_present():
     text = ref.read_text(encoding="utf-8")
     for token in ("deep", "standard", "light", "## Presets", "## Recommendation signals"):
         assert token in text, "missing: {0}".format(token)
+
+
+def test_execution_tier_in_skill_gate():
+    skill = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+    assert "Execution tier" in skill
+    assert "references/execution-tier.md" in skill
