@@ -4,7 +4,15 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.9.0] - 2026-08-06
+
+### Added
+
+- `loopuccino update`: reports drift between the installed CLI, the
+  checkout, the latest GitHub release, and the skill wiring; `--apply`
+  pulls the checkout, reinstalls the CLI, and re-verifies. The GitHub
+  check degrades gracefully offline, and `update` is documented as the
+  only command that uses the network, Git, or a shell.
 
 ### Changed
 

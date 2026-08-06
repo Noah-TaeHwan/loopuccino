@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import subprocess
 import sys
 from pathlib import Path
 from typing import Optional, Sequence
@@ -10,6 +11,7 @@ from . import __version__
 from .checker import validate
 from .install import (
     SKILL_NAME,
+    SYMLINK_PLATFORMS,
     apply_target,
     inspect_target,
     resolve_skill_source,
@@ -19,6 +21,15 @@ from .model import Diagnostic
 from .parser import parse_markdown
 from .scaffold import write_handoff
 from .status import StatusError, read_status, render_status
+from .update import (
+    apply_actions,
+    apply_update,
+    build_report,
+    fetch_latest_release,
+    find_checkout,
+    read_checkout_version,
+    render_report,
+)
 
 DEFAULT_HANDOFF_PATH = "handoff.md"
 
@@ -90,6 +101,15 @@ def build_parser() -> argparse.ArgumentParser:
     install_parser.add_argument(
         "--skill-dir",
         help="explicit path to the skills/loopuccino package",
+    )
+    update_parser = subparsers.add_parser(
+        "update",
+        help="diagnose CLI/checkout/skill drift; --apply pulls and reinstalls",
+    )
+    update_parser.add_argument(
+        "--apply",
+        action="store_true",
+        help="perform the update (default: report only)",
     )
     return parser
 
@@ -195,6 +215,42 @@ def run_install(args: argparse.Namespace) -> int:
     return 0 if state.status == "OK" else 1
 
 
+def run_update(args: argparse.Namespace) -> int:
+    home = Path(os.environ.get("LOOPUCCINO_HOME") or Path.home())
+    checkout = find_checkout(Path.cwd(), home)
+    if checkout is None:
+        print(
+            "loopuccino: cannot locate a loopuccino checkout "
+            "(run inside one, or install the skill first)",
+            file=sys.stderr,
+        )
+        return 2
+    source = checkout / "skills" / SKILL_NAME
+    states = [
+        inspect_target(platform, home / relative / SKILL_NAME, source)
+        for platform, relative in sorted(SYMLINK_PLATFORMS.items())
+    ]
+    report = build_report(
+        checkout=checkout,
+        cli_version=__version__,
+        checkout_version=read_checkout_version(checkout),
+        latest_release=fetch_latest_release(),
+        skill_states=states,
+    )
+    print(render_report(report))
+    if not args.apply:
+        return 0
+    if not apply_actions(report):
+        print("nothing for --apply to do" if report.actions else "nothing to apply")
+        return 0
+    code, lines = apply_update(
+        checkout, home, lambda cmd: subprocess.run(cmd, capture_output=True, text=True)
+    )
+    for line in lines:
+        print(line)
+    return code
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -204,6 +260,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return run_status(args)
     if args.command == "install":
         return run_install(args)
+    if args.command == "update":
+        try:
+            return run_update(args)
+        except Exception as exc:
+            print(
+                "loopuccino: unexpected update error: {0}".format(exc),
+                file=sys.stderr,
+            )
+            return 3
     if args.command != "check":
         parser.print_help(sys.stderr)
         return 2
