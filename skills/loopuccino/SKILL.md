@@ -110,7 +110,7 @@ the living handoff as the loop runs, and unattended loops list it as a BOOT
 artifact. If the user asks for an interview ("interview", "인터뷰"), or if
 two or more of the three core slots (outcome, authority, acceptance
 evidence) would rest on assumptions for durable or orchestrated work,
-follow [Interview mode](references/interview.md): a fixed five-question
+follow [Interview mode](references/interview.md): a fixed six-question
 skeleton that fills the card together and then rejoins this gate. Offer the
 interview at most once per contract; declining means proceeding on stated
 assumptions.

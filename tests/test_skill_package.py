@@ -61,8 +61,10 @@ def test_interview_mode_reference_present():
     ref = SKILL_DIR / "references" / "interview.md"
     assert ref.is_file()
     ref_text = ref.read_text(encoding="utf-8")
-    assert "five questions" in ref_text.lower()
+    assert "six questions" in ref_text.lower()
+    assert "execution tier" in ref_text.lower()
     skill_text = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+    assert "five-question" not in skill_text
     assert "references/interview.md" in skill_text
     assert "future reference" not in skill_text
 
