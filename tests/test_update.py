@@ -1,10 +1,11 @@
 """update 명령의 진단·적용 로직 검사 (네트워크·git·셸 호출 없음)."""
 from __future__ import annotations
 
+import subprocess
 from pathlib import Path
 
 from loopuccino.install import TargetState
-from loopuccino.update import build_report, fetch_latest_release, find_checkout, parse_version, read_checkout_version, render_report
+from loopuccino.update import apply_update, build_report, detect_reinstall_command, fetch_latest_release, find_checkout, parse_version, read_checkout_version, render_report
 
 
 def make_checkout(root: Path, version: str = "0.9.0") -> Path:
@@ -134,3 +135,61 @@ def test_render_report_contains_all_layers():
     assert "latest   unavailable" in text
     assert "skill    claude" in text
     assert "verdict" in text
+
+
+def make_uv_receipt_dir(home: Path) -> None:
+    (home / ".local" / "share" / "uv" / "tools" / "loopuccino").mkdir(parents=True)
+
+
+def fake_runner_factory(calls, returncode=0, stdout="", stderr=""):
+    def fake_runner(cmd):
+        calls.append(cmd)
+        return subprocess.CompletedProcess(cmd, returncode, stdout=stdout, stderr=stderr)
+
+    return fake_runner
+
+
+def test_detect_reinstall_command_with_uv_receipt(tmp_path):
+    home = tmp_path / "home"
+    make_uv_receipt_dir(home)
+    cmd = detect_reinstall_command(Path("/co"), home)
+    assert cmd == ["uv", "tool", "install", "--reinstall", "/co"]
+
+
+def test_detect_reinstall_command_unknown_manager(tmp_path):
+    home = tmp_path / "home"
+    home.mkdir()
+    assert detect_reinstall_command(Path("/co"), home) is None
+
+
+def test_apply_update_runs_pull_then_reinstall(tmp_path):
+    home = tmp_path / "home"
+    make_uv_receipt_dir(home)
+    calls = []
+    code, lines = apply_update(Path("/co"), home, fake_runner_factory(calls))
+    assert code == 0
+    assert calls[0] == ["git", "-C", "/co", "pull", "--ff-only"]
+    assert calls[1] == ["uv", "tool", "install", "--reinstall", "/co"]
+    assert calls[2] == ["loopuccino", "--version"]
+
+
+def test_apply_update_stops_on_pull_failure(tmp_path):
+    home = tmp_path / "home"
+    make_uv_receipt_dir(home)
+    calls = []
+    code, lines = apply_update(
+        Path("/co"), home, fake_runner_factory(calls, returncode=1, stderr="conflict")
+    )
+    assert code == 1
+    assert len(calls) == 1
+    assert any("git pull failed" in line for line in lines)
+
+
+def test_apply_update_prescribes_when_manager_unknown(tmp_path):
+    home = tmp_path / "home"
+    home.mkdir()
+    calls = []
+    code, lines = apply_update(Path("/co"), home, fake_runner_factory(calls))
+    assert code == 1
+    assert calls == [["git", "-C", "/co", "pull", "--ff-only"]]
+    assert any("uv tool install --reinstall /co" in line for line in lines)

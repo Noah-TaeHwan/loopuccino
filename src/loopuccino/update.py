@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
 import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -194,3 +195,41 @@ def render_report(report: UpdateReport) -> str:
     if report.actions:
         lines.append("run again with --apply to perform the update")
     return "\n".join(lines)
+
+
+def detect_reinstall_command(checkout: Path, home: Path) -> Optional[List[str]]:
+    """Detect how the CLI was installed. Only the uv tool layout is
+    recognized today; anything else gets a prescription instead of an
+    execution."""
+    if (home / UV_TOOL_DIR_RELATIVE / SKILL_NAME).is_dir():
+        return ["uv", "tool", "install", "--reinstall", str(checkout)]
+    return None
+
+
+def apply_update(
+    checkout: Path,
+    home: Path,
+    runner: Callable[[List[str]], "subprocess.CompletedProcess"],
+) -> Tuple[int, List[str]]:
+    lines = []
+    pull = runner(["git", "-C", str(checkout), "pull", "--ff-only"])
+    if pull.returncode != 0:
+        lines.append("git pull failed: {0}".format((pull.stderr or "").strip()))
+        return 1, lines
+    lines.append("pulled  {0}".format((pull.stdout or "").strip() or "ok"))
+    reinstall = detect_reinstall_command(checkout, home)
+    if reinstall is None:
+        lines.append("cannot detect how the CLI was installed; run this yourself:")
+        lines.append("  uv tool install --reinstall {0}".format(checkout))
+        return 1, lines
+    result = runner(reinstall)
+    if result.returncode != 0:
+        lines.append("reinstall failed: {0}".format((result.stderr or "").strip()))
+        return 1, lines
+    lines.append("reinstalled the CLI from {0}".format(checkout))
+    verify = runner(["loopuccino", "--version"])
+    if verify.returncode == 0:
+        lines.append("verify  {0}".format((verify.stdout or "").strip()))
+    else:
+        lines.append("verify  could not run the reinstalled CLI")
+    return 0, lines
