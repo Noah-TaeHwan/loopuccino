@@ -1,7 +1,7 @@
 # Interview mode — filling the contract card together
 
 An opt-in path that replaces assumptions with the user's answers for the
-slots most likely to be wrong. It is a fixed five-question skeleton, not an
+slots most likely to be wrong. It is a fixed six-question skeleton, not an
 open-ended survey, and it always ends by rejoining the contract card gate:
 present the filled card, get the one approval, save it, run
 `loopuccino check <card-file> --contract`. The interview changes how the
@@ -22,7 +22,7 @@ card is filled, never whether it is approved.
    micro-sized work escalates to the card flow (the user wants to see the
    contract); the mode itself may stay `micro`.
 
-## The five questions (fixed order)
+## The six questions (fixed order)
 
 | # | Ask | Fills |
 |---|---|---|
@@ -31,6 +31,7 @@ card is filled, never whether it is approved.
 | 3 | What decides completion? Offer detected candidates (test runner, checker, build command) as options. | Acceptance evidence |
 | 4 | When should I stop? (attempt/cost/time bounds, behavior when blocked) | Bounds, stopping, and handoff |
 | 5 | Should this keep running while you are away? | State: mode, with the answer as the reason |
+| 6 | What strength should this loop run at? Present the recommended execution tier with its grounds, then the presets. | Execution tier |
 
 ## Conduct
 

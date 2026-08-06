@@ -61,8 +61,10 @@ def test_interview_mode_reference_present():
     ref = SKILL_DIR / "references" / "interview.md"
     assert ref.is_file()
     ref_text = ref.read_text(encoding="utf-8")
-    assert "five questions" in ref_text.lower()
+    assert "six questions" in ref_text.lower()
+    assert "execution tier" in ref_text.lower()
     skill_text = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+    assert "five-question" not in skill_text
     assert "references/interview.md" in skill_text
     assert "future reference" not in skill_text
 
@@ -112,3 +114,28 @@ def test_retrospective_guidance_present():
     assert (SKILL_DIR / "assets" / "loop-lessons.md").is_file()
     basis = (SKILL_DIR / "references" / "research-basis.md").read_text(encoding="utf-8")
     assert "Self-Correct" in basis
+
+
+def test_execution_tier_reference_present():
+    ref = SKILL_DIR / "references" / "execution-tier.md"
+    assert ref.is_file()
+    text = ref.read_text(encoding="utf-8")
+    for token in ("deep", "standard", "light", "## Presets", "## Recommendation signals"):
+        assert token in text, "missing: {0}".format(token)
+
+
+def test_execution_tier_in_skill_gate():
+    skill = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+    assert "Execution tier" in skill
+    assert "references/execution-tier.md" in skill
+
+
+def test_execution_tier_in_dispatch_brief():
+    orch = (SKILL_DIR / "references" / "orchestration.md").read_text(encoding="utf-8")
+    assert "execution tier" in orch.lower()
+
+
+def test_execution_tier_harness_mapping():
+    adapter = (SKILL_DIR / "references" / "claude-code-goal-loop.md").read_text(encoding="utf-8")
+    assert "## Execution tier mapping" in adapter
+    assert "execution-tier.md" in adapter

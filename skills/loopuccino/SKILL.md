@@ -76,16 +76,23 @@ Before acting on `durable` or `orchestrated` work, present a **contract
 card** in the user's language and wait for one approval. The card shows: the
 mode and why; outcome and non-goals; authority and action boundary; current
 state and next action; acceptance evidence; bounds, stopping, and handoff;
-and **Assumptions** — everything filled in without asking. Use the host's
+the execution tier; and **Assumptions** — everything filled in without
+asking. Use the host's
 question UI when it has one; otherwise accept a plain text approval. If the
 user explicitly waives the card, record the waiver as the approval and
 proceed.
 
+The **execution tier** declares who runs the loop — capability tier and
+effort per role, in model-neutral vocabulary — filled by a
+recommendation from stated signals and recorded with its grounds. Read
+[Execution tier](references/execution-tier.md) for the vocabulary,
+presets, and signals; harness adapters map tiers to real knobs.
+
 Approval is per contract, not per iteration: one approval covers every
 iteration, re-entry, and worker dispatch of that loop. Re-present the card
 only when the contract itself changes — outcome/non-goals, authority,
-acceptance evidence, or bounds. Current-state updates never require
-re-approval.
+acceptance evidence, bounds, or execution tier. Current-state updates
+never require re-approval.
 
 **Decision split.** The card's authority boundary names the decision
 classes that return to the user — outcome or scope changes, authority
@@ -103,7 +110,7 @@ the living handoff as the loop runs, and unattended loops list it as a BOOT
 artifact. If the user asks for an interview ("interview", "인터뷰"), or if
 two or more of the three core slots (outcome, authority, acceptance
 evidence) would rest on assumptions for durable or orchestrated work,
-follow [Interview mode](references/interview.md): a fixed five-question
+follow [Interview mode](references/interview.md): a fixed six-question
 skeleton that fills the card together and then rejoins this gate. Offer the
 interview at most once per contract; declining means proceeding on stated
 assumptions.
@@ -242,6 +249,7 @@ can reuse the same templates; only the command surface differs.
 ## References
 
 - [Meta-prompt contract](references/meta-prompt.md)
+- [Execution tier](references/execution-tier.md)
 - [Durable state](references/loop-state.md)
 - [Orchestration](references/orchestration.md)
 - [Ledger patterns](references/ledger-patterns.md)
