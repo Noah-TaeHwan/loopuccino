@@ -112,6 +112,42 @@ def test_absolute_path_is_a_resume_hint():
     assert codes_for_text(text) == set()
 
 
+def test_in_progress_may_stay_in_progress():
+    """durable 루프는 여러 라운드 동안 in_progress에 머문다(living handoff)."""
+    text = (FIXTURES / "valid-handoff.md").read_text(encoding="utf-8")
+    text = text.replace(
+        "- state: handed_off\n- previous_state: verified",
+        "- state: in_progress\n- previous_state: in_progress",
+    )
+    assert "STATE-002" not in codes_for_text(text)
+
+
+def test_blocked_may_stay_blocked():
+    """막힌 루프는 여전히 막힌 채 새 이유를 기록할 수 있다."""
+    text = (FIXTURES / "valid-handoff.md").read_text(encoding="utf-8")
+    text = text.replace(
+        "- state: handed_off\n- previous_state: verified",
+        "- state: blocked\n- previous_state: blocked",
+    )
+    text = text.replace(
+        "- reason: none\n- owner: none\n- decision_needed: none",
+        "- reason: waiting on the release owner\n"
+        "- owner: release owner\n"
+        "- decision_needed: approve the tag",
+    )
+    assert "STATE-002" not in codes_for_text(text)
+
+
+def test_verified_may_not_stay_verified():
+    """체크포인트 상태의 제자리 재선언은 여전히 전이 오류다."""
+    text = (FIXTURES / "valid-handoff.md").read_text(encoding="utf-8")
+    text = text.replace(
+        "- state: handed_off\n- previous_state: verified",
+        "- state: verified\n- previous_state: verified",
+    )
+    assert "STATE-002" in codes_for_text(text)
+
+
 def test_initial_planned_state_can_omit_previous_state():
     text = (FIXTURES / "valid-handoff.md").read_text(encoding="utf-8")
     text = text.replace("- state: handed_off\n- previous_state: verified", "- state: planned")

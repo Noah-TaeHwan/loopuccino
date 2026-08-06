@@ -31,10 +31,17 @@ ALLOWED_STATES: FrozenSet[str] = frozenset(
     }
 )
 
+# ``in_progress`` and ``blocked`` may stay themselves: a durable loop lives in
+# ``in_progress`` across rounds, and a ``blocked`` loop can record a fresh reason
+# while still blocked. The card is a living handoff, so a same-state update that
+# records progress is legitimate, not a contract violation. ``planned`` keeps its
+# self-loop for the same reason; the checkpoint states (ready_for_review,
+# verified, handed_off, closed) do not, because re-declaring them in a handoff
+# signals a real transition rather than continued work.
 ALLOWED_TRANSITIONS: Dict[str, FrozenSet[str]] = {
     "planned": frozenset({"planned", "in_progress"}),
-    "in_progress": frozenset({"blocked", "ready_for_review", "handed_off"}),
-    "blocked": frozenset({"in_progress", "closed"}),
+    "in_progress": frozenset({"in_progress", "blocked", "ready_for_review", "handed_off"}),
+    "blocked": frozenset({"blocked", "in_progress", "closed"}),
     "ready_for_review": frozenset({"verified", "in_progress"}),
     "verified": frozenset({"handed_off", "closed"}),
     "handed_off": frozenset({"in_progress", "closed"}),
