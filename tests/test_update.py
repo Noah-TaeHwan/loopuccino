@@ -4,6 +4,7 @@ from __future__ import annotations
 import subprocess
 from pathlib import Path
 
+from loopuccino.cli import main
 from loopuccino.install import TargetState
 from loopuccino.update import apply_update, build_report, detect_reinstall_command, fetch_latest_release, find_checkout, parse_version, read_checkout_version, render_report
 
@@ -225,3 +226,28 @@ def test_apply_update_warns_when_verify_fails(tmp_path):
     )
     assert code == 0
     assert any("could not run the reinstalled CLI" in line for line in lines)
+
+
+def test_cli_update_exit_2_when_no_checkout(tmp_path, monkeypatch, capsys):
+    home = tmp_path / "home"
+    home.mkdir()
+    monkeypatch.setenv("LOOPUCCINO_HOME", str(home))
+    monkeypatch.chdir(tmp_path)
+    assert main(["update"]) == 2
+    captured = capsys.readouterr()
+    assert "cannot locate a loopuccino checkout" in captured.err
+
+
+def test_cli_update_reports_without_network(tmp_path, monkeypatch, capsys):
+    checkout = make_checkout(tmp_path, version="0.9.0")
+    home = tmp_path / "home"
+    home.mkdir()
+    monkeypatch.setenv("LOOPUCCINO_HOME", str(home))
+    monkeypatch.setattr(
+        "loopuccino.cli.fetch_latest_release", lambda: None
+    )
+    monkeypatch.chdir(checkout)
+    assert main(["update"]) == 0
+    captured = capsys.readouterr()
+    assert "latest   unavailable" in captured.out
+    assert "cli " in captured.out
