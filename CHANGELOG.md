@@ -4,6 +4,16 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Execution tier polish from the release review: the harness adapter
+  now says the coordinator's declared tier constrains which session
+  runs the loop; a verifier is declared as its own named worker group;
+  the card template's durable note clearly replaces both role lines;
+  and the template pin test asserts the tier slot tokens.
+
 ## [0.8.0] - 2026-08-06
 
 ### Added

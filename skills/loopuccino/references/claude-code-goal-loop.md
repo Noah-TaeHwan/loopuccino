@@ -69,8 +69,9 @@ harness:
 | capability tier (`deep`/`standard`/`light`) | `model` on the Agent tool or Workflow `agent()`: resolve to the strongest, default, and fastest model identifiers the installed harness currently offers — never hard-code model names in the card |
 | effort (`high`/`medium`/`low`) | `effort` on the same calls, using the harness's current scale; omit when the harness exposes no effort knob |
 
-The coordinator inherits the session's model unless the card declares
-otherwise. Workers confirm the applied model and effort in their start
+The coordinator is usually the session itself, so its declared tier
+constrains which session runs the loop rather than being a knob set at
+dispatch. Workers confirm the applied model and effort in their start
 receipt; a mismatch with the card's declaration is BLOCKED, never a
 silent downgrade (trap 3 below).
 

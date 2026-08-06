@@ -108,3 +108,6 @@ def test_filled_instance_passes_full_contract_check():
 
 def test_template_declares_execution_tier():
     assert "execution tier" in template_headings()
+    template_text = TEMPLATE.read_text(encoding="utf-8")
+    for token in ("coordinator:", "workers:", "grounds:", "`executor:`"):
+        assert token in template_text, "missing tier slot: {0}".format(token)
