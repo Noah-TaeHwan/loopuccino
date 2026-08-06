@@ -4,6 +4,18 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.10.0] - 2026-08-06
+
+### Changed
+
+- First release published to the Python Package Index (PyPI). No runtime,
+  command, or behaviour changes; this release only adds the package-index
+  publication path, complete package metadata (SPDX licence, classifiers, and
+  project URLs), and a Trusted Publishing workflow on version tags. Installation
+  from PyPI is now possible (`pipx install loopuccino` / `uv tool install
+  loopuccino`); the Agent Skill still installs from a checkout via
+  `loopuccino install`.
+
 ## [0.9.1] - 2026-08-06
 
 ### Fixed
@@ -210,7 +222,8 @@ All notable changes to this project are recorded here. The format follows
 - A synthetic handoff template and fixture-based tests across Python 3.9
   through 3.13.
 
-No version has been published to a package index yet. Versions from `0.3.0`
-onward are tagged (`v0.3.0` and up) and published as GitHub releases; `0.1.0`
-and `0.2.0` predate tagging. The dates above are the dates each version landed
-on `main`.
+Starting with `0.10.0` the package is published to the Python Package Index
+(PyPI), installable via `pipx install loopuccino` / `uv tool install
+loopuccino`. `0.1.0` and `0.2.0` predate tagging; versions from `0.3.0` onward
+are tagged (`v0.3.0` and up) and published as GitHub releases. The dates above
+are the dates each version landed on `main`.
