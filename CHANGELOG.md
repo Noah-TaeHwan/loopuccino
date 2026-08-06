@@ -4,6 +4,19 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Execution tier: the contract card declares which capability tier and
+  effort run the loop — per role for orchestrated work — filled by a
+  grounded recommendation and confirmed with the card's single
+  approval. The vocabulary is model-neutral
+  (`deep`/`standard`/`light` by effort); harness adapters map tiers to
+  real knobs, and dispatch briefs carry the declared worker tier.
+- A sixth interview question choosing the loop's execution tier from
+  the recommendation and presets.
+
 ## [0.7.0] - 2026-08-06
 
 ### Added
