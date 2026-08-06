@@ -101,6 +101,22 @@ def test_status_on_a_card_without_a_state_section_returns_two(tmp_path):
     assert "State" in result.stderr
 
 
+def test_status_strips_terminal_control_characters_from_untrusted_log(tmp_path):
+    """다른 에이전트가 쓴 로그의 제어문자가 터미널을 덮어쓰지 못하게 한다."""
+    hostile = (
+        '{"round":1,"actor":"w\\u0008acker",'
+        '"result":{"status":"pass","reason":"done\\u001b[2K\\r\\u0007spoof"}}'
+    )
+    card = write_loop(tmp_path, log_lines=[hostile])
+    result = run_cli("status", str(card))
+    assert result.returncode == 0
+    last = next(line for line in result.stdout.splitlines() if line.startswith("last"))
+    # 제어바이트(ESC·CR·BEL·백스페이스)는 전부 제거되고, 인쇄 문자는 남는다.
+    for ctrl in ("\x1b", "\r", "\x07", "\x08"):
+        assert ctrl not in last
+    assert "wacker" in last and "spoof" in last
+
+
 def test_status_skips_unparsable_log_lines_and_still_reports(tmp_path):
     card = write_loop(
         tmp_path,

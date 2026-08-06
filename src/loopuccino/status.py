@@ -14,6 +14,7 @@ reason to refuse to report the events before it.
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -22,6 +23,17 @@ from .parser import parse_markdown, visible_text
 
 LOG_NAME = "loop-log.jsonl"
 LOG_TAIL = 3
+
+# The card and loop log are written by other agents, so their strings are
+# untrusted. They are printed to a human's terminal, where C0/C1 control bytes
+# (escape sequences, carriage returns) could rewrite the line or drive the
+# terminal. Strip them before rendering; the status surface is single-line text.
+_CONTROL_RE = re.compile(r"[\x00-\x1f\x7f-\x9f]")
+
+
+def sanitize(value: str) -> str:
+    """Remove terminal control characters from an untrusted display string."""
+    return _CONTROL_RE.sub("", value)
 
 NO_LOG = "no loop log beside the card"
 NO_EVENTS = "no readable events in the loop log"
@@ -53,7 +65,7 @@ def clean_value(value: str) -> str:
     ``<mode> because <reason>``. The status line wants the mode, not the
     justification, which stays in the card where it was approved.
     """
-    text = value.replace("`", "").strip()
+    text = sanitize(value).replace("`", "").strip()
     head, separator, _ = text.partition(" because ")
     return head.strip() if separator else text
 
@@ -62,7 +74,7 @@ def first_line(body: str) -> Optional[str]:
     """Return the first line of a section's first paragraph, if it has one."""
     for line in visible_text(body).splitlines():
         if line.strip():
-            return line.strip()
+            return sanitize(line.strip())
     return None
 
 
@@ -126,15 +138,15 @@ def format_event(event: Dict[str, object]) -> str:
         result = {}
     prefix = ""
     if event.get("round") is not None:
-        prefix = "[round {0}] ".format(event["round"])
+        prefix = "[round {0}] ".format(sanitize(str(event["round"])))
     line = "{0}{1}: {2}".format(
         prefix,
-        event.get("actor") or "unknown",
-        result.get("status") or "unknown",
+        sanitize(str(event.get("actor") or "unknown")),
+        sanitize(str(result.get("status") or "unknown")),
     )
     reason = result.get("reason")
     if reason:
-        line += " — {0}".format(reason)
+        line += " — {0}".format(sanitize(str(reason)))
     return line
 
 
