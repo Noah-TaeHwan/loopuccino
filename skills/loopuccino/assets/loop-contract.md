@@ -29,8 +29,11 @@ is saved.
 ## Execution tier
 
 - coordinator: `<deep | standard | light>` / `<high | medium | low>` effort
-- workers: `<deep | standard | light>` / `<high | medium | low>` effort — `durable` work declares one `executor:` line instead
+- workers: `<deep | standard | light>` / `<high | medium | low>` effort
 - grounds: `<the stated signal behind this recommendation>`
+
+`durable` work replaces the coordinator and workers lines with one
+`executor:` line.
 
 ## Assumptions
 

@@ -21,12 +21,13 @@ Two axes, declared per role:
 
 Roles:
 
-- `durable` work declares one `executor` line.
+- `durable` work declares one `executor:` line.
 - `orchestrated` work declares `coordinator` and `workers`; worker
   groups may differ — name them when they do.
 - A verifier defaults to one capability tier above the workers it
   judges; when workers are already `deep`, keep the tier and raise
-  effort instead.
+  effort instead. A verifier is declared as its own named worker
+  group in the card.
 
 ## Presets
 
