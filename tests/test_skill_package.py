@@ -112,3 +112,11 @@ def test_retrospective_guidance_present():
     assert (SKILL_DIR / "assets" / "loop-lessons.md").is_file()
     basis = (SKILL_DIR / "references" / "research-basis.md").read_text(encoding="utf-8")
     assert "Self-Correct" in basis
+
+
+def test_execution_tier_reference_present():
+    ref = SKILL_DIR / "references" / "execution-tier.md"
+    assert ref.is_file()
+    text = ref.read_text(encoding="utf-8")
+    for token in ("deep", "standard", "light", "## Presets", "## Recommendation signals"):
+        assert token in text, "missing: {0}".format(token)
