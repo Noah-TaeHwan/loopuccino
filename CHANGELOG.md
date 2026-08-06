@@ -4,6 +4,39 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.1] - 2026-08-06
+
+### Fixed
+
+- The state checker now accepts a handoff that stays in `in_progress` or
+  `blocked` across a `previous_state`/`state` update. A durable loop lives
+  in `in_progress` across rounds and the card is a living handoff, so a
+  same-state progress update is legitimate, not a `STATE-002` violation;
+  the checkpoint states (`ready_for_review`, `verified`, `handed_off`,
+  `closed`) still may not re-declare themselves.
+- `install --platform hermes --force` no longer crashes when the target is
+  a symlink. `shutil.rmtree` refuses a top-level symlink, so a refresh over
+  a symlinked destination raised instead of replacing it; the symlink is now
+  unlinked before the copy, and its target is left untouched.
+- The privacy-lint leak gate scans only git-tracked files instead of walking
+  the whole working tree, so an untracked or git-ignored scratch file no
+  longer turns the local suite red while the committed tree is clean. It
+  falls back to a tree walk only outside a git checkout (for example, a
+  built sdist).
+
+### Security
+
+- `loopuccino status` strips terminal control characters (C0/C1, carriage
+  return, escape) from the loop log and contract card before printing.
+  Those files are written by other agents, so an untrusted string can no
+  longer emit escape sequences into the reader's terminal.
+
+### Tests
+
+- Added regression coverage for the four items above and the first tests for
+  the shipped `validate_source_review.py` (terminal-schema and receipt-
+  consistency judgements), which previously had none.
+
 ## [0.9.0] - 2026-08-06
 
 ### Added

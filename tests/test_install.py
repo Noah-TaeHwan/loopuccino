@@ -102,3 +102,30 @@ def test_hermes_copy_lifecycle(tmp_path):
     refreshed = apply_target(inspect_target("hermes", path, source), source, force=True)
     assert refreshed.status == "OK"
     assert "name: loopuccino" in (path / "SKILL.md").read_text(encoding="utf-8")
+
+
+def test_hermes_force_over_symlink_target_does_not_crash(tmp_path):
+    """심링크가 hermes 타깃에 있으면 rmtree가 아니라 unlink로 대체해야 한다.
+
+    이전에는 shutil.rmtree가 최상위 심링크에서 OSError를 던져 --force 새로고침이
+    링크를 실복사로 교체하는 대신 크래시했다. 링크만 제거되고 링크 대상은 온전해야 한다.
+    """
+    source = make_skill_source(tmp_path)
+    real = tmp_path / "linked-skill"
+    real.mkdir()
+    (real / "SKILL.md").write_text("---\nname: loopuccino\n---\n", encoding="utf-8")
+    (real / "sentinel.txt").write_text("keep", encoding="utf-8")
+
+    dest = tmp_path / "vault-skills"
+    dest.mkdir()
+    path = target_path("hermes", tmp_path / "home", dest)
+    path.symlink_to(real)
+
+    state = inspect_target("hermes", path, source)
+    assert state.status == "OK"  # 심링크가 SKILL.md를 가리키니 OK로 보인다
+
+    refreshed = apply_target(state, source, force=True)
+    assert refreshed.status == "OK"
+    assert not path.is_symlink()
+    assert (path / "SKILL.md").is_file()
+    assert (real / "sentinel.txt").exists()  # 링크 대상은 손대지 않는다
